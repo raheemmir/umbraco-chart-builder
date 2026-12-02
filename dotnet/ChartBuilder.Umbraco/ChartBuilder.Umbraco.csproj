@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+    <StaticWebAssetBasePath>/</StaticWebAssetBasePath>
+    <RootNamespace>ChartBuilder.Umbraco</RootNamespace>
+    <PackageId>ChartBuilder.Umbraco</PackageId>
+    <VersionPrefix>17.$(ChartBuilderMinorVersion).$(ChartBuilderPatchVersion)</VersionPrefix>
+    <VersionSuffix>$(ChartBuilderPrerelease)</VersionSuffix>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Umbraco.Cms.Web.Common" Version="[17.0.0, 18.0.0)" />
+    <PackageReference Include="Umbraco.Cms.Api.Delivery" Version="[17.0.0, 18.0.0)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="/" />
+    <InternalsVisibleTo Include="ChartBuilder.Umbraco.Tests" />
+  </ItemGroup>
+</Project>

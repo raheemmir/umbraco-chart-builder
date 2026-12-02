@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+    <StaticWebAssetBasePath>/</StaticWebAssetBasePath>
+    <AssemblyName>ChartBuilder.Umbraco</AssemblyName>
+    <RootNamespace>ChartBuilder.Umbraco</RootNamespace>
+    <PackageId>ChartBuilder.Umbraco</PackageId>
+    <VersionPrefix>13.$(ChartBuilderMinorVersion).$(ChartBuilderPatchVersion)</VersionPrefix>
+    <VersionSuffix>$(ChartBuilderPrerelease)</VersionSuffix>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Umbraco.Cms.Web.Common" Version="[13.0.0, 14.0.0)" />
+    <PackageReference Include="Umbraco.Cms.Api.Delivery" Version="[13.0.0, 14.0.0)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="../ChartBuilder.Umbraco/ChartBuilderConstants.cs" Link="ChartBuilderConstants.cs" />
+    <Compile Include="../ChartBuilder.Umbraco/Models/*.cs" Link="Models/%(Filename)%(Extension)" />
+    <Compile Include="../ChartBuilder.Umbraco/Configuration/*.cs" Link="Configuration/%(Filename)%(Extension)" />
+    <Compile Include="../ChartBuilder.Umbraco/Rendering/*.cs" Link="Rendering/%(Filename)%(Extension)" />
+    <Compile Include="../ChartBuilder.Umbraco/PropertyEditors/ChartBuilderValueConverter.cs" Link="PropertyEditors/ChartBuilderValueConverter.cs" />
+    <Content Include="../ChartBuilder.Umbraco/Views/Partials/ChartBuilder/Chart.cshtml" Link="Views/Partials/ChartBuilder/Chart.cshtml" />
+    <None Include="../ChartBuilder.Umbraco/README.md" Link="README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>

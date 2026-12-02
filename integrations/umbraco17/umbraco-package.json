@@ -1,0 +1,48 @@
+{
+  "id": "ChartBuilder",
+  "name": "Chart Builder",
+  "allowTelemetry": false,
+  "extensions": [
+    {
+      "type": "propertyEditorUi",
+      "alias": "ChartBuilder",
+      "name": "Chart Builder Property Editor UI",
+      "element": "/App_Plugins/ChartBuilder/adapter.js",
+      "meta": {
+        "label": "Chart Builder",
+        "icon": "icon-bar-chart",
+        "group": "richContent",
+        "propertyEditorSchemaAlias": "ChartBuilder",
+        "supportsReadOnly": true,
+        "keywords": [
+          "chart",
+          "table",
+          "excel",
+          "spreadsheet"
+        ],
+        "settings": {
+          "properties": [
+            {
+              "alias": "colors",
+              "label": "Colour palette",
+              "description": "Colours editors can choose for each series, in the order new series use them. Leave empty for the built-in palette.",
+              "propertyEditorUiAlias": "Umb.PropertyEditorUi.ColorSwatchesEditor"
+            },
+            {
+              "alias": "allowCustomColors",
+              "label": "Allow custom colours",
+              "description": "Lets editors pick any colour, not only the palette.",
+              "propertyEditorUiAlias": "Umb.PropertyEditorUi.Toggle"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "backofficeEntryPoint",
+      "alias": "ChartBuilder.BlockPreviews",
+      "name": "Chart Builder block previews",
+      "js": "/App_Plugins/ChartBuilder/block-preview.js"
+    }
+  ]
+}

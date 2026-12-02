@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chart Builder — website dev page</title>
+  <link rel="stylesheet" href="/src/rendering/chart-builder.css">
+  <link rel="stylesheet" href="/examples/chart-builder-theme.css">
+  <style>
+    body { margin: 0; padding: 40px 20px; background: #fff; color: #0f172a; font-family: Georgia, serif; }
+    main { display: grid; gap: 56px; max-width: 860px; margin: 0 auto; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Website renderer</h1>
+    <div id="combo"></div>
+    <div id="lines"></div>
+    <div id="stacked"></div>
+    <div id="manual"></div>
+  </main>
+  <script type="module">
+    import '/src/website/website-renderer.js';
+    import { Chart } from 'chart.js';
+    import { SALES_AND_SATISFACTION, SALES_BY_CHANNEL, REVENUE_BY_REGION_WITHOUT_OPTIONAL_FIELDS, VISITORS_DRAWN_BY_PROJECT_CODE } from '/dev/samples.js';
+    window.Chart = Chart;
+
+    function mount(selector, chartValue, { render = '' } = {}) {
+      const { title, description, source } = chartValue;
+      const value = JSON.stringify(chartValue);
+      const figure = document.createElement('figure');
+      figure.className = 'chart-builder';
+      figure.setAttribute('data-chart-builder', '');
+      if (render) figure.setAttribute('data-chart-render', render);
+      figure.setAttribute('data-chart-value', value);
+      const header = document.createElement('figcaption');
+      header.className = 'chart-builder__header';
+      header.append(Object.assign(document.createElement('div'), { className: 'chart-builder__title', textContent: title }));
+      if (description) header.append(Object.assign(document.createElement('p'), { className: 'chart-builder__description', textContent: description }));
+      const chart = Object.assign(document.createElement('div'), { className: 'chart-builder__chart' });
+      chart.append(document.createElement('canvas'));
+      figure.append(header, chart);
+      if (source) figure.append(Object.assign(document.createElement('p'), { className: 'chart-builder__source', textContent: `Source: ${source}` }));
+      document.querySelector(selector).append(figure);
+    }
+
+    mount('#combo', SALES_AND_SATISFACTION);
+    mount('#lines', SALES_BY_CHANNEL);
+    mount('#stacked', REVENUE_BY_REGION_WITHOUT_OPTIONAL_FIELDS);
+    mount('#manual', VISITORS_DRAWN_BY_PROJECT_CODE, { render: 'manual' });
+    window.ChartBuilder.renderAll();
+    document.body.dataset.ready = 'true';
+  </script>
+</body>
+</html>

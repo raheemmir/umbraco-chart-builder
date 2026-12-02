@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chart Builder — page Chart.js dev page</title>
+  <link rel="stylesheet" href="/src/rendering/chart-builder.css">
+  <script src="/node_modules/chart.js/dist/chart.umd.js"></script>
+</head>
+<body>
+  <main>
+    <figure class="chart-builder" data-chart-builder id="chart" data-chart-value='{"version":1,"title":"Page Chart.js","labelColumn":"Q","labels":["Q1","Q2"],"series":[{"name":"Sales","type":"bar","color":"#00c85a","unit":"$","values":[10,20]}],"stacked":false,"axes":{"left":{"title":""},"right":{"title":""}}}'>
+      <div class="chart-builder__chart"><canvas></canvas></div>
+    </figure>
+  </main>
+  <script type="module" src="/src/website/website-renderer-page-chartjs.js"></script>
+</body>
+</html>

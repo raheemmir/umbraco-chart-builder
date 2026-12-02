@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chart Builder — editor dev page</title>
+  <link rel="stylesheet" href="/src/rendering/chart-builder.css">
+  <link rel="stylesheet" href="/src/editor/editor.css">
+  <style>
+    body { margin: 0; padding: 32px 20px; background: #f3f4f7; color: #1b264f; font-family: Lato, system-ui, sans-serif; }
+    main { display: grid; gap: 32px; max-width: 920px; margin: 0 auto; }
+    h1 { margin: 0; font-size: 20px; }
+    .instance { display: grid; gap: 12px; }
+    .instance h2, .block-canvas h2 { margin: 0 0 12px; font-size: 15px; }
+    .block-canvas chart-builder-preview { background: #fff; border: 1px solid #d0d4de; border-radius: 8px; padding: 16px; }
+    .tools { display: flex; gap: 8px; }
+    button { padding: 6px 12px; font: inherit; font-size: 13px; border: 1px solid #d0d4de; border-radius: 6px; background: #fff; cursor: pointer; }
+    pre { max-height: 160px; margin: 0; padding: 10px; overflow: auto; background: #fff; border-radius: 6px; font-size: 11px; white-space: pre-wrap; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Chart Builder — editor development page</h1>
+    <section class="instance">
+      <h2>Editor 1 · default theme</h2>
+      <chart-builder-editor id="editor-1"></chart-builder-editor>
+      <div class="tools"><button type="button" data-action="sample">Load Excel sample</button><button type="button" data-action="remove">Remove editor</button></div>
+      <pre data-output aria-label="Persisted value"></pre>
+    </section>
+    <section class="instance">
+      <h2>Editor 2 · configured with a brand colour palette and custom colours allowed</h2>
+      <chart-builder-editor id="editor-2"></chart-builder-editor>
+      <div class="tools"><button type="button" data-action="sample">Load Excel sample</button><button type="button" data-action="remove">Remove editor</button></div>
+      <pre data-output aria-label="Persisted value"></pre>
+    </section>
+    <section class="block-canvas">
+      <h2>Block canvas preview of editor 2</h2>
+      <chart-builder-preview id="block-preview"></chart-builder-preview>
+    </section>
+  </main>
+  <script type="module">
+    import '/src/editor/chart-builder-editor.js';
+    import { Chart } from 'chart.js';
+    import { BRAND_EDITOR_CONFIG as config, SALES_AND_SATISFACTION } from '/dev/samples.js';
+    window.Chart = Chart;
+
+    const editorTwo = document.querySelector('#editor-2');
+    const blockPreview = document.querySelector('#block-preview');
+    editorTwo.config = config;
+    blockPreview.config = config;
+    editorTwo.addEventListener('change', () => { blockPreview.value = editorTwo.value; });
+
+    const sample = () => JSON.stringify(SALES_AND_SATISFACTION);
+
+    for (const section of document.querySelectorAll('.instance')) {
+      const editor = section.querySelector('chart-builder-editor');
+      const output = section.querySelector('[data-output]');
+      const show = () => { output.textContent = editor.value || '(empty)'; };
+      editor.addEventListener('change', show);
+      show();
+      section.querySelector('[data-action="sample"]').addEventListener('click', () => { editor.value = sample(); editor.dispatchEvent(new Event('change')); show(); });
+      section.querySelector('[data-action="remove"]').addEventListener('click', () => editor.remove());
+    }
+  </script>
+</body>
+</html>

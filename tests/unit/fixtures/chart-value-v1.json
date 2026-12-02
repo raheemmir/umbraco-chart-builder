@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "title": "Quarterly results",
+  "description": "Revenue and margin",
+  "source": "Finance",
+  "labelColumn": "Quarter",
+  "labels": [
+    "Q1 2025",
+    "Q2 2025",
+    "Q3 2025"
+  ],
+  "series": [
+    {
+      "name": "Revenue",
+      "type": "bar",
+      "color": "#00c85a",
+      "unit": "$",
+      "decimals": 2,
+      "showValues": false,
+      "values": [
+        12400,
+        13950,
+        -2100.5
+      ]
+    },
+    {
+      "name": "Costs",
+      "type": "off",
+      "color": "#0b1f3a",
+      "unit": "$",
+      "decimals": 0,
+      "showValues": false,
+      "values": [
+        9100,
+        null,
+        3000
+      ]
+    },
+    {
+      "name": "Margin",
+      "type": "line",
+      "color": "#f5b700",
+      "unit": "%",
+      "decimals": 1,
+      "showValues": true,
+      "values": [
+        26.6,
+        29.7,
+        null
+      ]
+    }
+  ],
+  "stacked": true,
+  "axes": {
+    "left": {
+      "title": "Dollars",
+      "visible": true
+    },
+    "right": {
+      "title": "Margin",
+      "visible": false
+    }
+  }
+}

@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/dotnet/">
+    <Project Path="dotnet/ChartBuilder.Umbraco.Tests/ChartBuilder.Umbraco.Tests.csproj" />
+    <Project Path="dotnet/ChartBuilder.Umbraco/ChartBuilder.Umbraco.csproj" />
+    <Project Path="dotnet/ChartBuilder.Umbraco13/ChartBuilder.Umbraco13.csproj" />
+  </Folder>
+</Solution>

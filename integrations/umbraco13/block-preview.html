@@ -1,0 +1,7 @@
+<div ng-controller="ChartBuilder.BlockPreviewController" class="cb-block-preview" role="button" tabindex="0"
+     ng-click="api.editBlock(block, block.hideContentInOverlay, index, parentForm)"
+     ng-keydown="$event.key === 'Enter' && api.editBlock(block, block.hideContentInOverlay, index, parentForm)">
+    <link rel="stylesheet" href="/App_Plugins/ChartBuilder/chart-builder.css" />
+    <link rel="stylesheet" href="/App_Plugins/ChartBuilder/editor.css" />
+    <chart-builder-preview></chart-builder-preview>
+</div>

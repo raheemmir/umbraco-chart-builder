@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json.schemastore.org/package.manifest",
+  "name": "Chart Builder",
+  "allowPackageTelemetry": false,
+  "propertyEditors": [
+    {
+      "alias": "ChartBuilder",
+      "name": "Chart Builder",
+      "icon": "icon-bar-chart",
+      "group": "Rich Content",
+      "editor": {
+        "view": "~/App_Plugins/ChartBuilder/editor.html",
+        "valueType": "TEXT",
+        "hideLabel": false
+      },
+      "prevalues": {
+        "fields": [
+          {
+            "label": "Colour palette",
+            "description": "Colours editors can choose for each series, in the order new series use them. Leave empty for the built-in palette.",
+            "key": "colors",
+            "view": "views/propertyeditors/colorpicker/colorpicker.prevalues.html"
+          },
+          {
+            "label": "Allow custom colours",
+            "description": "Lets editors pick any colour, not only the palette.",
+            "key": "allowCustomColors",
+            "view": "boolean"
+          }
+        ]
+      }
+    }
+  ],
+  "javascript": [
+    "~/App_Plugins/ChartBuilder/editor.bundle.js",
+    "~/App_Plugins/ChartBuilder/adapter.js"
+  ],
+  "css": [
+    "~/App_Plugins/ChartBuilder/chart-builder.css",
+    "~/App_Plugins/ChartBuilder/editor.css"
+  ]
+}

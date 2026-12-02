@@ -1,0 +1,32 @@
+@model ChartBuilder.Umbraco.Rendering.ChartViewModel
+@{
+    var chart = Model.Chart;
+    var hasHeader = !string.IsNullOrWhiteSpace(chart.Title) || !string.IsNullOrWhiteSpace(chart.Description);
+}
+@if (Model.IncludeAssets)
+{
+    <link rel="stylesheet" href="@Model.StylesheetUrl" />
+    <script src="@Model.ScriptUrl" defer></script>
+}
+<figure class="@Model.FigureClasses" data-chart-builder data-chart-value="@chart.Json" data-chart-render="@(Model.Manual ? "manual" : null)">
+    @if (hasHeader)
+    {
+        <figcaption class="chart-builder__header">
+            @if (!string.IsNullOrWhiteSpace(chart.Title))
+            {
+                <div class="chart-builder__title">@chart.Title</div>
+            }
+            @if (!string.IsNullOrWhiteSpace(chart.Description))
+            {
+                <p class="chart-builder__description">@chart.Description</p>
+            }
+        </figcaption>
+    }
+    <div class="chart-builder__chart">
+        <canvas role="img" aria-label="@(string.IsNullOrWhiteSpace(chart.Title) ? "Chart" : chart.Title)"></canvas>
+    </div>
+    @if (!string.IsNullOrWhiteSpace(chart.Source))
+    {
+        <p class="chart-builder__source"><span class="chart-builder__source-label">Source: </span>@chart.Source</p>
+    }
+</figure>

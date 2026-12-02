@@ -1,0 +1,50 @@
+@using ChartBuilder.Umbraco.Models
+@using ChartBuilder.Umbraco.Rendering
+@using Umbraco.Cms.Core.Models.Blocks
+@using Umbraco.Extensions
+@addTagHelper *, ChartBuilder.Umbraco
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage
+@{
+    Layout = null;
+    var direct = Model.Value<ChartValue>("directVisualization");
+    var listBlocks = (IEnumerable<BlockListItem>?)Model.Value<BlockListModel>("blockList") ?? Enumerable.Empty<BlockListItem>();
+    var gridBlocks = (IEnumerable<BlockGridItem>?)Model.Value<BlockGridModel>("blockGrid") ?? Enumerable.Empty<BlockGridItem>();
+}
+@functions {
+    private static string Describe(ChartValue? chart) => chart is null
+        ? "none"
+        : $"{chart.Labels.Count} labels; " + string.Join("; ", chart.Series.Select(s => $"{s.Name}:{s.Type}:{s.Color}:{s.Values.Count(v => v is null)} gaps"));
+}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@Model.Name</title>
+    <link rel="stylesheet" href="/css/chart-builder-theme.css">
+    <style>
+        body { margin: 0; padding: 32px 24px; font-family: system-ui, sans-serif; color: #17212b; }
+        main { max-width: 900px; margin: 0 auto; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>@Model.Name</h1>
+        <section id="direct" data-typed="@Describe(direct)">
+            @await Html.ChartBuilderAsync(direct)
+        </section>
+        <section id="block-list" data-typed="@(string.Join(" | ", listBlocks.Select(b => Describe(b.Content.Value<ChartValue>("visualization")))))">
+            @foreach (var block in listBlocks)
+            {
+                <chart-builder value="@(block.Content.Value<ChartValue>("visualization"))" />
+            }
+        </section>
+        <section id="block-grid">
+            @foreach (var block in gridBlocks)
+            {
+                @await Html.ChartBuilderAsync(block.Content.Value<ChartValue>("visualization"), new ChartRenderOptions { CssClass = "grid-chart" })
+            }
+        </section>
+    </main>
+</body>
+</html>
