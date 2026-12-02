@@ -12,7 +12,7 @@ test.beforeEach(async ({ page, context }) => {
   pageErrors = [];
   page.on('pageerror', (e) => pageErrors.push(e.message));
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto('/dev/editor.html');
+  await page.goto('/playground/editor.html');
 });
 test.afterEach(() => expect(pageErrors).toEqual([]));
 

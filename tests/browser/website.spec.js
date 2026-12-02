@@ -4,7 +4,7 @@ let pageErrors;
 test.beforeEach(async ({ page }) => {
   pageErrors = [];
   page.on('pageerror', (e) => pageErrors.push(e.message));
-  await page.goto('/dev/website.html');
+  await page.goto('/playground/website.html');
   await expect(page.locator('body[data-ready="true"]')).toBeAttached();
 });
 test.afterEach(() => expect(pageErrors).toEqual([]));
@@ -26,17 +26,14 @@ test('draws the saved chart in its saved colours', async ({ page }) => {
   expect(stacked).toBe(true);
 });
 
-test('draws a bars + line chart with values on the line and no right axis', async ({ page }) => {
+test('draws a bars + line chart, with a line in another unit on the right axis', async ({ page }) => {
   const combo = page.locator('#combo figure');
-  await expect(combo.locator('.chart-builder__description')).toContainText('rated their order 4 or 5 stars');
+  await expect(combo.locator('.chart-builder__description')).toContainText('gross margin as a share of sales');
   const datasets = await chartOf(combo);
-  expect(datasets.map((d) => [d.label, d.type, d.axis])).toEqual([['Sales ($K)', 'bar', 'y'], ['Satisfaction %', 'line', 'y1']]);
-  expect(datasets[0].data).toEqual([48.5, 52, 61.3, 74]);
-  const options = await combo.locator('canvas').evaluate((canvas) => {
-    const chart = window.Chart.getChart(canvas);
-    return { rightAxis: chart.options.scales.y1.display, values: chart.data.datasets.map((d) => d.showValues) };
-  });
-  expect(options).toEqual({ rightAxis: false, values: [false, true] });
+  expect(datasets.map((d) => [d.label, d.type, d.axis])).toEqual([['Sales ($K)', 'bar', 'y'], ['Gross margin %', 'line', 'y1']]);
+  expect(datasets.map((d) => d.data)).toEqual([[48.5, 52, 61.3, 74], [32.4, 34.1, 33.6, 36.2]]);
+  const rightAxis = await combo.locator('canvas').evaluate((canvas) => window.Chart.getChart(canvas).options.scales.y1.display);
+  expect(rightAxis).toBe(true);
 
   const lines = await chartOf(page.locator('#lines figure'));
   expect(lines.map((d) => d.type)).toEqual(['line', 'line', 'line', 'line']);
@@ -93,7 +90,7 @@ test('onBeforeRender hooks change every chart, with the saved value at hand', as
     stop();
     return names;
   });
-  expect(seen).toEqual(['Sales and satisfaction', 'Sales by channel', 'Revenue by region']);
+  expect(seen).toEqual(['Sales and gross margin', 'Sales by channel', 'Revenue by region']);
   expect(await legendPosition(page.locator('#stacked figure'))).toBe('right');
 });
 
@@ -122,7 +119,7 @@ test('manual charts get their data table but are drawn by project code', async (
 });
 
 test('the no-Chart.js build draws with the Chart.js the page already loads', async ({ page }) => {
-  await page.goto('/dev/website-own-chartjs.html');
+  await page.goto('/playground/website-own-chartjs.html');
   await page.waitForFunction(() => window.ChartBuilder?.getChart(document.querySelector('#chart')));
   const result = await page.evaluate(() => {
     const chart = window.ChartBuilder.getChart(document.querySelector('#chart'));

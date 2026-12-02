@@ -2,22 +2,19 @@ const MONTHS = Object.freeze(['2026-07', '2026-08', '2026-09', '2026-10']);
 
 export const BRAND_EDITOR_CONFIG = Object.freeze({ colors: ['#00c85a', '#0b1f3a', '#f5b700', '#c4148c', '#3aa0ff'], allowCustomColors: true });
 
-export const SALES_AND_SATISFACTION = Object.freeze({
+export const SALES_AND_GROSS_MARGIN = Object.freeze({
   version: 1,
-  title: 'Sales and satisfaction',
-  description: 'Monthly sales and the share of customers who rated their order 4 or 5 stars.',
+  title: 'Sales and gross margin',
+  description: 'Monthly sales in thousands of dollars, and gross margin as a share of sales.',
   source: 'Example data',
   labelColumn: 'Month',
   labels: MONTHS,
   series: [
-    { name: 'Stores', type: 'off', color: '#3b6fe0', unit: '', decimals: 0, showValues: false, values: [12, 14, 15, 18] },
     { name: 'Sales ($K)', type: 'bar', color: '#00c85a', unit: '$', decimals: 1, showValues: false, values: [48.5, 52, 61.3, 74] },
-    { name: 'Satisfaction %', type: 'line', color: '#0b1f3a', unit: '%', decimals: 1, showValues: true, values: [82.4, 83, 85.1, 86.2] },
-    { name: 'Customers', type: 'off', color: '#e3555a', unit: '', decimals: 0, showValues: false, values: [12840, 13975, 15210, 17302] },
-    { name: 'Average order', type: 'off', color: '#8b6fd6', unit: '$', decimals: 0, showValues: false, values: [38, 41, 44, 47] },
+    { name: 'Gross margin %', type: 'line', color: '#f2a33a', unit: '%', decimals: 1, showValues: false, values: [32.4, 34.1, 33.6, 36.2] },
   ],
   stacked: false,
-  axes: { left: { title: '$ Thousands', visible: true }, right: { title: '', visible: false } },
+  axes: { left: { title: '$ Thousands', visible: true }, right: { title: 'Gross margin', visible: true } },
 });
 
 export const SALES_BY_CHANNEL = Object.freeze({

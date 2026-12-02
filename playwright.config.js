@@ -5,5 +5,5 @@ export default defineConfig({
   fullyParallel: true,
   reporter: 'list',
   use: { baseURL: 'http://localhost:5173', ...devices['Desktop Chrome'] },
-  webServer: { command: 'npx vite --port 5173 --strictPort', url: 'http://localhost:5173/dev/editor.html', reuseExistingServer: true },
+  webServer: { command: 'npx vite --port 5173 --strictPort', url: 'http://localhost:5173/playground/editor.html', reuseExistingServer: true },
 });

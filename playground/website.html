@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Chart Builder — website dev page</title>
+  <title>Chart Builder — website playground</title>
   <link rel="stylesheet" href="/src/rendering/chart-builder.css">
   <link rel="stylesheet" href="/examples/chart-builder-theme.css">
   <style>
@@ -22,7 +22,7 @@
   <script type="module">
     import '/src/website/website-renderer.js';
     import { Chart } from 'chart.js';
-    import { SALES_AND_SATISFACTION, SALES_BY_CHANNEL, REVENUE_BY_REGION_WITHOUT_OPTIONAL_FIELDS, VISITORS_DRAWN_BY_PROJECT_CODE } from '/dev/samples.js';
+    import { SALES_AND_GROSS_MARGIN, SALES_BY_CHANNEL, REVENUE_BY_REGION_WITHOUT_OPTIONAL_FIELDS, VISITORS_DRAWN_BY_PROJECT_CODE } from '/playground/samples.js';
     window.Chart = Chart;
 
     function mount(selector, chartValue, { render = '' } = {}) {
@@ -44,7 +44,7 @@
       document.querySelector(selector).append(figure);
     }
 
-    mount('#combo', SALES_AND_SATISFACTION);
+    mount('#combo', SALES_AND_GROSS_MARGIN);
     mount('#lines', SALES_BY_CHANNEL);
     mount('#stacked', REVENUE_BY_REGION_WITHOUT_OPTIONAL_FIELDS);
     mount('#manual', VISITORS_DRAWN_BY_PROJECT_CODE, { render: 'manual' });

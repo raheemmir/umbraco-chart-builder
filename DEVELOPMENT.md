@@ -17,7 +17,7 @@ npm install
 
 | Command | What it does |
 |---|---|
-| `npm run dev` | Serves the dev pages and opens `dev/editor.html`. Changes in `src/` show immediately. `dev/website.html` shows the website script. |
+| `npm run dev` | Serves the playground pages and opens `playground/editor.html`. Changes in `src/` show immediately. `playground/website.html` shows the website script. |
 | `npm run build` | Builds the front end into `dist/umbraco13/` and `dist/umbraco17/`. |
 | `npm run package` | Builds, runs the C# tests, and packs `artifacts/nuget/ChartBuilder.Umbraco.13.x.nupkg` and `17.x.nupkg` (see *Releasing*). |
 | `npm run fixture:chart-value` | Regenerates the saved-chart example shared by the JavaScript and C# tests, after a format change. |
@@ -29,7 +29,7 @@ There are three layers. Run the first two all the time; run the third before a r
 | Command | Layer | What it checks | Needs | Time |
 |---|---|---|---|---|
 | `npm test` | Unit | Parsing, the saved format, chart config, colours (Vitest, `tests/unit/`), and the C# reader (xUnit, `dotnet/ChartBuilder.Umbraco.Tests/`) | Node, .NET | seconds |
-| `npm run test:browser` | Browser | The editor and the website script in Chromium, on the dev pages (Playwright, `tests/browser/`). Starts the dev server itself. | Node | seconds |
+| `npm run test:browser` | Browser | The editor and the website script in Chromium, on the playground pages (Playwright, `tests/browser/`). Starts the dev server itself. | Node | seconds |
 | `npm run test:umbraco` | Umbraco | The real packages inside real Umbraco 13 and 17 sites (Playwright, `tests/umbraco/`) | Node, .NET | minutes |
 
 `npm run test:unit` and `npm run test:dotnet` run the two halves of `npm test` on their own.
@@ -163,9 +163,9 @@ Elsewhere in the repository:
   * Umbraco 13: `block-preview.html` is the block custom view; its controller is in `adapter.js`.
   * Umbraco 17: `block-preview.js` runs when the backoffice starts and registers the canvas view; `block-preview-element.js` is that view.
 * `examples/chart-builder-theme.css` is an example project theme. `examples/client-project/nuget.config` is the file a site copies to install the package from its `local-packages/` folder.
-* `tests/unit/` mirrors `src/` (Vitest). `tests/browser/` drives the dev pages in a real browser (Playwright). `tests/umbraco/` drives real Umbraco sites (Playwright); see *Testing* below.
+* `tests/unit/` mirrors `src/` (Vitest). `tests/browser/` drives the playground pages in a real browser (Playwright). `tests/umbraco/` drives real Umbraco sites (Playwright); see *Testing* below.
 * `dist/` and `artifacts/` are build output (ignored by git).
-* `dev/` holds the development pages: `editor.html`, `website.html`, and `website-own-chartjs.html` (the website script with a page's own Chart.js). Their sample charts are in `dev/samples.js`.
+* `playground/` holds pages for trying Chart Builder without Umbraco: `editor.html`, `website.html`, and `website-own-chartjs.html` (the website script with a page's own Chart.js). Their sample charts are in `playground/samples.js`. The browser tests use the same pages. Nothing in it is packaged.
 * `scripts/` holds the build tooling behind the npm scripts: `build.mjs`, `copy-package-assets.mjs`, `package.mjs` and `generate-chart-value-fixture.mjs`, with shared paths in `project.mjs`.
 * `tests/umbraco/` has one test file per Umbraco version; `support/` holds the shared sample data, website checks and each version's backoffice helpers (`backoffice13.mjs`, `backoffice17.mjs`); `harness/` creates and runs the test sites.
 

@@ -35,9 +35,9 @@ Folders are named after what the backoffice shows:
 
 ## Commands
 See DEVELOPMENT.md for the full list.
-- `npm run dev` serves `dev/editor.html`, `dev/website.html` and `dev/website-own-chartjs.html`. `window.Chart` is exposed on them for tests.
-- `npm test` runs the unit layer (Vitest and the C# xUnit tests). `npm run test:browser` runs Playwright against the dev pages (`tests/browser/`), reusing the dev server on :5173.
+- `npm run dev` serves the playground pages `playground/editor.html`, `playground/website.html` and `playground/website-own-chartjs.html`. `window.Chart` is exposed on them for tests.
+- `npm test` runs the unit layer (Vitest and the C# xUnit tests). `npm run test:browser` runs Playwright against the playground pages (`tests/browser/`), reusing the dev server on :5173.
 - `npm run test:umbraco` (or `:13`, `:17`) runs Playwright against real Umbraco sites (`tests/umbraco/`, config `playwright.umbraco.config.js`). Its global setup (`tests/umbraco/harness/`) creates throwaway sites in `.test-sites/` on first run (generated password in `.test-sites/credentials.json`), packs uniquely versioned local packages, installs and starts the sites, and stops them afterwards. `npm run test:umbraco:reset` deletes them. Never hand-edit `.test-sites/`; change `harness/` instead.
-- Build tooling lives in `scripts/` (`build.mjs`, `copy-package-assets.mjs`, `package.mjs`, `generate-chart-value-fixture.mjs`, shared paths in `project.mjs`); keep `package.json` scripts one-liners that call them. Dev page samples live in `dev/samples.js`. Umbraco test steps stay in `tests/umbraco/umbraco13|17.spec.js`; backoffice plumbing goes in `tests/umbraco/support/backoffice13|17.mjs`.
+- Build tooling lives in `scripts/` (`build.mjs`, `copy-package-assets.mjs`, `package.mjs`, `generate-chart-value-fixture.mjs`, shared paths in `project.mjs`); keep `package.json` scripts one-liners that call them. Playground samples live in `playground/samples.js`; keep them ordinary bar and line charts with generic data. Umbraco test steps stay in `tests/umbraco/umbraco13|17.spec.js`; backoffice plumbing goes in `tests/umbraco/support/backoffice13|17.mjs`.
 - `npm run package` builds, copies `dist/umbraco13|17/ChartBuilder` into the two package projects, runs `npm run test:dotnet` and packs both to `artifacts/nuget/`.
 - `npm run fixture:chart-value` regenerates the shared saved-chart fixture.

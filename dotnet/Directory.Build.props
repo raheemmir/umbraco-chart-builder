@@ -10,6 +10,9 @@
     <Company>Raheem Mir</Company>
     <Copyright>Copyright © Raheem Mir</Copyright>
     <Product>Chart Builder for Umbraco</Product>
+    <RepositoryUrl>https://github.com/raheemmir/umbraco-chart-builder</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://github.com/raheemmir/umbraco-chart-builder</PackageProjectUrl>
     <Title>Chart Builder for Umbraco</Title>
     <Description>A property editor for building Chart.js charts. Editors paste data from Excel, pick bars or lines and colours, and see a live preview. Templates get a typed chart and a one-line default renderer.</Description>
     <PackageTags>umbraco;umbraco-marketplace;chart;chartjs;property-editor</PackageTags>

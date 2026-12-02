@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Chart Builder — editor dev page</title>
+  <title>Chart Builder — editor playground</title>
   <link rel="stylesheet" href="/src/rendering/chart-builder.css">
   <link rel="stylesheet" href="/src/editor/editor.css">
   <style>
@@ -20,7 +20,7 @@
 </head>
 <body>
   <main>
-    <h1>Chart Builder — editor development page</h1>
+    <h1>Chart Builder — editor playground</h1>
     <section class="instance">
       <h2>Editor 1 · default theme</h2>
       <chart-builder-editor id="editor-1"></chart-builder-editor>
@@ -41,7 +41,7 @@
   <script type="module">
     import '/src/editor/chart-builder-editor.js';
     import { Chart } from 'chart.js';
-    import { BRAND_EDITOR_CONFIG as config, SALES_AND_SATISFACTION } from '/dev/samples.js';
+    import { BRAND_EDITOR_CONFIG as config, SALES_AND_GROSS_MARGIN } from '/playground/samples.js';
     window.Chart = Chart;
 
     const editorTwo = document.querySelector('#editor-2');
@@ -50,7 +50,7 @@
     blockPreview.config = config;
     editorTwo.addEventListener('change', () => { blockPreview.value = editorTwo.value; });
 
-    const sample = () => JSON.stringify(SALES_AND_SATISFACTION);
+    const sample = () => JSON.stringify(SALES_AND_GROSS_MARGIN);
 
     for (const section of document.querySelectorAll('.instance')) {
       const editor = section.querySelector('chart-builder-editor');

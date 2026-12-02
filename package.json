@@ -7,7 +7,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "dev": "vite --open /dev/editor.html",
+    "dev": "vite --open /playground/editor.html",
     "build": "node scripts/build.mjs",
     "test": "npm run test:unit && npm run test:dotnet",
     "test:unit": "vitest run",
