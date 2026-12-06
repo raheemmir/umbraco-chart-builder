@@ -37,6 +37,11 @@ export async function checkWebsite(page, pageUrl) {
 
   await expect(page.locator('script[src*="chart-builder.js"]'), 'the script is included once').toHaveCount(1);
   await expect(page.locator('link[href*="chart-builder.css"]'), 'the stylesheet is included once').toHaveCount(1);
+  await expect(page.locator('head script[src*="chart-builder.js"]'), 'Html.ChartBuilderAssets() puts the script in the head').toHaveCount(1);
+  await expect(page.locator('head link[href*="chart-builder.css"]'), 'Html.ChartBuilderAssets() puts the stylesheet in the head').toHaveCount(1);
+  const PACKAGE_VERSION_QUERY = /\?v=1[37]\.\d+\.\d+/;
+  await expect(page.locator('script[src*="chart-builder.js"]'), 'the script URL carries the package version').toHaveAttribute('src', PACKAGE_VERSION_QUERY);
+  await expect(page.locator('link[href*="chart-builder.css"]'), 'the stylesheet URL carries the package version').toHaveAttribute('href', PACKAGE_VERSION_QUERY);
 
   const figures = {};
   for (const [section, count] of Object.entries(SECTIONS)) {

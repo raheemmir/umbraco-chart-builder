@@ -91,6 +91,9 @@ test('pastes into a property and edits it as a table', async () => {
   await direct.getByLabel('Spreadsheet data').waitFor();
   await paste(page, direct, DIRECT_DATA);
   await direct.getByRole('radiogroup', { name: 'Display for Margin' }).getByLabel('Line').check();
+  await direct.locator('summary[aria-label^="Labels for Margin:"]').click();
+  await direct.getByRole('radiogroup', { name: 'Labels for Margin' }).locator('label').filter({ hasText: /^Below/ }).click();
+  await expect(direct.locator('summary[aria-label^="Labels for Margin:"]')).toHaveAttribute('aria-label', 'Labels for Margin: Below');
 
   await direct.getByRole('tab', { name: 'Edit as table' }).click();
   await expect(direct.getByLabel('Header for column 1', { exact: true })).toHaveValue('Quarter');
@@ -128,6 +131,7 @@ test('saves every chart as version 1 JSON', async () => {
   expect(state.direct.version).toBe(1);
   expect(state.direct.labels).toEqual(DIRECT_LABELS);
   expect(state.direct.series.find((series) => series.name === 'Margin').type).toBe('line');
+  expect(state.direct.series.find((series) => series.name === 'Margin')).toMatchObject({ showValues: true, labelPosition: 'below' });
   expect(state.direct.series.find((series) => series.name === 'Revenue').values).toEqual([12400, 13950, 11200, -2100]);
 
   const list = asChart(values.blockList.contentData[0].values.find((value) => value.alias === 'visualization').value);
@@ -143,6 +147,7 @@ test('reopens the property and both blocks exactly as saved', async () => {
   await reopened.getByLabel('Spreadsheet data').waitFor();
   await expect.poll(async () => JSON.parse(await valueOf(reopened))).toEqual(state.direct);
   await expect(reopened.getByRole('radiogroup', { name: 'Display for Margin' }).getByLabel('Line')).toBeChecked();
+  await expect(reopened.locator('summary[aria-label^="Labels for Margin:"]')).toHaveAttribute('aria-label', 'Labels for Margin: Below');
   await expect(reopened.locator('canvas')).toBeVisible();
 
   let dialog = await backoffice.reopenBlock(page.locator('.cb-block-preview').nth(0));

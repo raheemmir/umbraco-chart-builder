@@ -2,7 +2,7 @@
   <PropertyGroup>
     <ChartBuilderMinorVersion>0</ChartBuilderMinorVersion>
     <ChartBuilderPatchVersion>0</ChartBuilderPatchVersion>
-    <ChartBuilderPrerelease>beta.1</ChartBuilderPrerelease>
+    <ChartBuilderPrerelease>beta.2</ChartBuilderPrerelease>
   </PropertyGroup>
 
   <PropertyGroup>

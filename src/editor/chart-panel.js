@@ -2,10 +2,6 @@ import { TEXT_FIELDS } from '../settings/default-settings.js';
 import { setChecked, setValue } from './form-controls.js';
 import { renderSeriesList } from './series-list.js';
 
-const MINIMUM_BARS_TO_STACK = 2;
-
-const countBars = (chart) => chart?.series.filter((series) => series.display === 'bar').length ?? 0;
-
 function checkRadioWithValue(group, value) {
   for (const radio of group.querySelectorAll('input')) setChecked(radio, radio.value === value);
 }
@@ -15,7 +11,7 @@ export function renderChartPanel(view, { settings, spreadsheet, chartValue, char
 
   checkRadioWithValue(parts.chartTypes, chartType);
 
-  parts.stackBarsOption.hidden = countBars(chart) < MINIMUM_BARS_TO_STACK;
+  parts.stackBarsOption.hidden = !chart?.canStackBars;
   setChecked(controls.stackBars, settings.stackBars);
 
   const hasRightAxis = Boolean(chart?.axes.right);

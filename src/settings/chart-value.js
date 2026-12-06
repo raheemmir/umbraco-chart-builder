@@ -3,6 +3,25 @@ import { DEFAULT_PALETTE, paletteColor, toHexColor } from './colors.js';
 export const SAVED_VALUE_VERSION = 1;
 const SERIES_TYPES = Object.freeze(['bar', 'line', 'off']);
 
+export const LABEL_POSITIONS = Object.freeze({
+  outside: 'outside',
+  inside: 'inside',
+  centre: 'centre',
+  above: 'above',
+  below: 'below',
+});
+
+export const LABEL_POSITIONS_FOR_TYPE = Object.freeze({
+  bar: Object.freeze([LABEL_POSITIONS.outside, LABEL_POSITIONS.inside, LABEL_POSITIONS.centre]),
+  line: Object.freeze([LABEL_POSITIONS.above, LABEL_POSITIONS.below]),
+});
+
+export function resolveLabelPosition(type, position) {
+  const allowed = LABEL_POSITIONS_FOR_TYPE[type];
+  if (!allowed) return null;
+  return allowed.includes(position) ? position : allowed[0];
+}
+
 const MAXIMUM_DECIMALS = 10;
 const UNREADABLE_NOTICE = { level: 'error', text: 'The saved value is not a Chart Builder chart and could not be read.' };
 const NEWER_VERSION_NOTICE = { level: 'warning', text: 'This value was saved by a newer version of the editor. Some settings may be ignored.' };
@@ -38,6 +57,7 @@ function normalizeChartValue(saved, palette = DEFAULT_PALETTE) {
       unit: stringOr(s.unit, ''),
       decimals: Number.isInteger(s.decimals) && s.decimals >= 0 && s.decimals <= MAXIMUM_DECIMALS ? s.decimals : null,
       showValues: s.showValues === true,
+      labelPosition: oneOf(s.labelPosition, Object.values(LABEL_POSITIONS), null),
       values: (Array.isArray(s.values) ? s.values : []).map((value) => (Number.isFinite(value) ? value : null)),
     }));
 

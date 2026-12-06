@@ -21,8 +21,6 @@ public sealed class ChartBuilderTagHelper : TagHelper
 
     public bool Manual { get; set; }
 
-    public bool? IncludeAssets { get; set; }
-
     [HtmlAttributeName("class")]
     public string? CssClass { get; set; }
 
@@ -30,7 +28,7 @@ public sealed class ChartBuilderTagHelper : TagHelper
     {
         ((IViewContextAware)_htmlHelper).Contextualize(ViewContext);
         output.TagName = null;
-        var options = new ChartRenderOptions { Manual = Manual, IncludeAssets = IncludeAssets, CssClass = CssClass };
+        var options = new ChartRenderOptions { Manual = Manual, CssClass = CssClass };
         output.Content.SetHtmlContent(await _htmlHelper.ChartBuilderAsync(Value, options));
     }
 }

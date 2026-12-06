@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { axisStartsAtZero, buildChartOptions, VALUE_LABELS_PLUGIN_ID } from '../../../src/chart/chart-options.js';
+import {
+  axisStartsAtZero, buildChartOptions, placeValueLabel, VALUE_LABELS_PLUGIN_ID,
+} from '../../../src/chart/chart-options.js';
 import { DEFAULT_CHART_THEME } from '../../../src/chart/chart-theme.js';
 
 const series = (name, overrides = {}) => ({ name, display: 'bar', axis: 'left', unit: '$', values: [10, 20, null], color: '#111111', ...overrides });
@@ -41,6 +43,11 @@ describe('buildChartOptions', () => {
     expect([{ datasetIndex: 1 }, { datasetIndex: 0 }].sort(options.plugins.legend.labels.sort)).toEqual([{ datasetIndex: 0 }, { datasetIndex: 1 }]);
   });
 
+  it('puts the legend below the chart, centred, only when there are several series', () => {
+    expect(buildChartOptions(barsAndLine).options.plugins.legend).toMatchObject({ display: true, position: 'bottom', align: 'center' });
+    expect(buildChartOptions(chart()).options.plugins.legend.display).toBe(false);
+  });
+
   it('adds a right-hand axis only when a series uses it', () => {
     expect(buildChartOptions(chart()).options.scales.y1).toBeUndefined();
     const { scales } = buildChartOptions(barsAndLine).options;
@@ -56,6 +63,41 @@ describe('buildChartOptions', () => {
     expect(scales.y1.display).toBe(false);
     expect(scales.y.display).toBe(true);
     expect(buildChartOptions(barsAndLine).options.scales.y1.display).toBe(true);
+  });
+
+  it('sizes all chart text from the theme font size', () => {
+    const labelled = { ...barsAndLine, series: [barsAndLine.series[0], { ...barsAndLine.series[1], showValues: true }] };
+    const { options } = buildChartOptions(labelled, { ...DEFAULT_CHART_THEME, fontSize: 18 });
+    expect([
+      options.scales.x.ticks.font.size,
+      options.scales.y.ticks.font.size,
+      options.scales.y1.title.font.size,
+      options.plugins.legend.labels.font.size,
+      options.plugins.tooltip.titleFont.size,
+      options.plugins.tooltip.bodyFont.size,
+      options.plugins[VALUE_LABELS_PLUGIN_ID].fontSize,
+    ]).toEqual([18, 18, 18, 18, 18, 18, 18]);
+    expect(buildChartOptions(labelled).options.scales.x.ticks.font.size).toBe(12);
+  });
+
+  it('keeps room above value labels in step with the font size', () => {
+    const labelled = { ...barsAndLine, series: [{ ...barsAndLine.series[0], showValues: true }] };
+    const roomAt = (fontSize) => buildChartOptions(labelled, { ...DEFAULT_CHART_THEME, fontSize }).options.layout.padding.top;
+    expect(roomAt(12)).toBe(22);
+    expect(roomAt(18) - roomAt(12)).toBe(6);
+  });
+
+  it('leaves missing values out of the tooltip', () => {
+    const { filter } = buildChartOptions(barsAndLine).options.plugins.tooltip;
+    expect(filter({ parsed: { y: 12 } })).toBe(true);
+    expect(filter({ parsed: { y: 0 } })).toBe(true);
+    expect(filter({ parsed: { y: null } })).toBe(false);
+  });
+
+  it('colours the tooltip from the theme', () => {
+    const theme = { ...DEFAULT_CHART_THEME, tooltipBackground: '#ffffff', tooltipTitleColor: '#111111', tooltipBodyColor: '#111111' };
+    expect(buildChartOptions(barsAndLine, theme).options.plugins.tooltip).toMatchObject({ backgroundColor: '#ffffff', titleColor: '#111111', bodyColor: '#111111' });
+    expect(buildChartOptions(barsAndLine).options.plugins.tooltip).toMatchObject({ backgroundColor: 'rgba(0, 0, 0, 0.8)', titleColor: '#fff', bodyColor: '#fff' });
   });
 
   it('marks series that show their values, and leaves room above them', () => {
@@ -104,5 +146,70 @@ describe('axisStartsAtZero', () => {
     const nearZero = chart({ series: [series('A', { display: 'line', values: [0, 17, 79] })] });
     expect(axisStartsAtZero(nearZero, 'left')).toBe(true);
     expect(buildChartOptions(nearZero).options.scales.y).toMatchObject({ beginAtZero: true, grace: 0 });
+  });
+});
+
+describe('placeValueLabel', () => {
+  const place = (type, position, value, element = { y: 100, base: 200, width: 40 }) => placeValueLabel({
+    type, position, value, element: { width: 40, ...element }, offset: 6, insidePadding: 4, label: { width: 30, height: 12 },
+  });
+
+  it('puts line labels above or below the point', () => {
+    expect(place('line', 'above', 5)).toEqual({ y: 94, baseline: 'bottom', inside: false });
+    expect(place('line', 'below', 5)).toEqual({ y: 106, baseline: 'top', inside: false });
+  });
+
+  it('puts Outside bar labels beyond the end: above a positive bar, below a negative one', () => {
+    expect(place('bar', 'outside', 5)).toEqual({ y: 94, baseline: 'bottom', inside: false });
+    expect(place('bar', 'outside', -5, { y: 260, base: 200 })).toEqual({ y: 266, baseline: 'top', inside: false });
+  });
+
+  it('puts Inside bar labels just inside the end, either way up', () => {
+    expect(place('bar', 'inside', 5)).toEqual({ y: 104, baseline: 'top', inside: true });
+    expect(place('bar', 'inside', -5, { y: 260, base: 200 })).toEqual({ y: 256, baseline: 'bottom', inside: true });
+  });
+
+  it('puts Centre bar labels in the middle of the bar or segment', () => {
+    expect(place('bar', 'centre', 5)).toEqual({ y: 150, baseline: 'middle', inside: true });
+  });
+
+  it('shows the label Outside when the bar is too narrow to hold it', () => {
+    expect(place('bar', 'inside', 5, { y: 100, base: 200, width: 33 })).toEqual({ y: 94, baseline: 'bottom', inside: false });
+    expect(place('bar', 'centre', 5, { y: 100, base: 200, width: 34 }).inside).toBe(true);
+  });
+
+  it('shows the label Outside when the bar is too short to hold it, so it never draws light text off the bar', () => {
+    for (const position of ['inside', 'centre']) {
+      expect(place('bar', position, 0, { y: 200, base: 200 })).toEqual({ y: 194, baseline: 'bottom', inside: false });
+      expect(place('bar', position, 1, { y: 181, base: 200 })).toEqual({ y: 175, baseline: 'bottom', inside: false });
+      expect(place('bar', position, 1, { y: 180, base: 200 }).inside).toBe(true);
+      expect(place('bar', position, -1, { y: 210, base: 200 })).toEqual({ y: 216, baseline: 'top', inside: false });
+    }
+  });
+});
+
+describe('label positions in the config', () => {
+  it('gives each dataset its position, falling back to the type’s default', () => {
+    const labelled = chart({
+      series: [series('Revenue', { showValues: true, labelPosition: 'inside' }), series('Margin', { display: 'line', showValues: true, labelPosition: 'inside' })],
+    });
+    expect(buildChartOptions(labelled).data.datasets.map((d) => d.labelPosition)).toEqual(['inside', 'above']);
+    expect(buildChartOptions(chart()).data.datasets[0].labelPosition).toBe('outside');
+  });
+
+  it('leaves room between the plot and the x-axis labels only when labels can sit below the data', () => {
+    const tickPadding = (overrides) => buildChartOptions(chart({ series: [series('Revenue', { showValues: true, ...overrides })] })).options.scales.x.ticks.padding;
+    expect(tickPadding({})).toBe(3);
+    expect(tickPadding({ values: [5, -2, null] })).toBe(22);
+    expect(tickPadding({ values: [5, -2, null], showValues: false })).toBe(3);
+    expect(tickPadding({ display: 'line', labelPosition: 'below' })).toBe(22);
+    expect(tickPadding({ display: 'line', labelPosition: 'above' })).toBe(3);
+  });
+
+  it('leaves room above the chart only for labels drawn above the data', () => {
+    const top = (labelPosition) => buildChartOptions(chart({ series: [series('Revenue', { showValues: true, labelPosition })] })).options.layout.padding.top;
+    expect(top('outside')).toBe(22);
+    expect(top('inside')).toBe(4);
+    expect(top('centre')).toBe(4);
   });
 });

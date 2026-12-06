@@ -20,14 +20,14 @@ Or, after `@addTagHelper *, ChartBuilder.Umbraco` in `_ViewImports.cshtml`:
 <chart-builder value="@Model.Chart" />
 ```
 
-`Model.Chart` is a `ChartValue`: `Title`, `Description`, `Source`, `Labels`, `Series` (each with `Name`, `Type`, `Color`, `Unit`, `Decimals`, `ShowValues`, `Values`), `Stacked` and `Axes` (`Left` and `Right`, each with `Title` and `Visible`). A property with no chart is `null`, and renders nothing. The Delivery API returns the same shape as a JSON object.
+`Model.Chart` is a `ChartValue`: `Title`, `Description`, `Source`, `Labels`, `Series` (each with `Name`, `Type`, `Color`, `Unit`, `Decimals`, `ShowValues`, `LabelPosition`, `Values`), `Stacked` and `Axes` (`Left` and `Right`, each with `Title` and `Visible`). A property with no chart is `null`, and renders nothing. The Delivery API returns the same shape as a JSON object.
 
 ## Customise
 
-* CSS: `--chart-font-family`, `--chart-text-color`, `--chart-axis-color`, `--chart-grid-color`, `--chart-height` on `.chart-builder`.
+* CSS: `--chart-font-family`, `--chart-text-color`, `--chart-axis-color`, `--chart-grid-color`, `--chart-font-size`, `--chart-tooltip-background`, `--chart-tooltip-text-color`, `--chart-height` on `.chart-builder`.
 * JavaScript: change the Chart.js config in a `chart-builder:before-render` event listener, or render with `new ChartRenderOptions { Manual = true }` and draw it yourself with `ChartBuilder.toChartJsConfig(...)`.
 * HTML: copy `Views/Partials/ChartBuilder/Chart.cshtml` into your project to override it.
-* `appsettings.json`: `"ChartBuilder": { "IncludeAssets": true, "UsePageChartJs": false }`.
+* `appsettings.json`: `"ChartBuilder": { "IncludeAssets": true, "UsePageChartJs": false }`. With `IncludeAssets` false, add `@Html.ChartBuilderAssets()` to your layout's `<head>`.
 
 ## In the backoffice
 

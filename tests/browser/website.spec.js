@@ -42,8 +42,47 @@ test('draws a bars + line chart, with a line in another unit on the right axis',
 
 test('takes fonts and grid colours from the --chart-* CSS properties', async ({ page }) => {
   const grid = await page.locator('#combo canvas').evaluate((canvas) => window.Chart.getChart(canvas).options.scales.y.grid.color);
-  expect(grid).toBe('#e9edf3');
+  expect(grid).toBe('#e5e5e5');
   await expect(page.locator('#combo .chart-builder__chart')).toHaveCSS('height', '360px');
+});
+
+const drawnTextAndTooltip = (page, css) => page.locator('#combo figure').evaluate((figure, inlineCss) => {
+  figure.style.cssText = inlineCss;
+  const { options } = window.ChartBuilder.render(figure);
+  const { tooltip, legend } = options.plugins;
+  return {
+    sizes: [options.scales.x.ticks.font.size, options.scales.y.ticks.font.size, legend.labels.font.size, tooltip.bodyFont.size],
+    tooltip: [tooltip.backgroundColor, tooltip.titleColor, tooltip.bodyColor],
+  };
+}, css);
+
+test('takes the font size from --chart-font-size, in any CSS length', async ({ page }) => {
+  expect((await drawnTextAndTooltip(page, '')).sizes).toEqual([12, 12, 12, 12]);
+  expect((await drawnTextAndTooltip(page, '--chart-font-size: 15px')).sizes).toEqual([15, 15, 15, 15]);
+  expect((await drawnTextAndTooltip(page, '--chart-font-size: 15')).sizes).toEqual([15, 15, 15, 15]);
+  await page.evaluate(() => { document.documentElement.style.fontSize = '20px'; });
+  expect((await drawnTextAndTooltip(page, '--chart-font-size: 0.75rem')).sizes).toEqual([15, 15, 15, 15]);
+  expect((await drawnTextAndTooltip(page, 'font-size: 10px; --chart-font-size: 1.5em')).sizes).toEqual([15, 15, 15, 15]);
+  expect((await drawnTextAndTooltip(page, '--chart-font-size: large-ish')).sizes).toEqual([12, 12, 12, 12]);
+  await expect(page.locator('#combo figure span[hidden]')).toHaveCount(0);
+});
+
+test('colours the tooltip from --chart-tooltip-background and --chart-tooltip-text-color', async ({ page }) => {
+  expect((await drawnTextAndTooltip(page, '--chart-tooltip-background: initial; --chart-tooltip-text-color: initial')).tooltip)
+    .toEqual(['rgba(0, 0, 0, 0.8)', '#fff', '#fff']);
+  expect((await drawnTextAndTooltip(page, '--chart-tooltip-background: #ffffff; --chart-tooltip-text-color: #0b1f3a')).tooltip)
+    .toEqual(['#ffffff', '#0b1f3a', '#0b1f3a']);
+});
+
+test('redraws with new --chart-* values when a media query changes them', async ({ page }) => {
+  await page.setViewportSize({ width: 1100, height: 900 });
+  await page.addStyleTag({ content: '@media (max-width: 700px) { .chart-builder { --chart-font-size: 10px; } }' });
+  const fontSize = () => page.locator('#combo canvas').evaluate((canvas) => window.Chart.getChart(canvas).options.scales.x.ticks.font.size);
+  await expect.poll(fontSize).toBe(12);
+  await page.setViewportSize({ width: 600, height: 900 });
+  await expect.poll(fontSize).toBe(10);
+  await page.setViewportSize({ width: 1100, height: 900 });
+  await expect.poll(fontSize).toBe(12);
 });
 
 test('describes each chart in a table only screen readers see', async ({ page }) => {
@@ -71,12 +110,12 @@ test('a before-render listener can change the Chart.js config of one chart', asy
   await page.evaluate(() => {
     const figure = document.querySelector('#combo figure');
     figure.addEventListener('chart-builder:before-render', (event) => {
-      event.detail.config.options.plugins.legend.position = 'bottom';
+      event.detail.config.options.plugins.legend.position = 'top';
     });
     window.ChartBuilder.render(figure);
   });
-  expect(await legendPosition(page.locator('#combo figure'))).toBe('bottom');
-  expect(await legendPosition(page.locator('#lines figure'))).toBe('top');
+  expect(await legendPosition(page.locator('#combo figure'))).toBe('top');
+  expect(await legendPosition(page.locator('#lines figure'))).toBe('bottom');
 });
 
 test('onBeforeRender hooks change every chart, with the saved value at hand', async ({ page }) => {

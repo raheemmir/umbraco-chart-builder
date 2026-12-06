@@ -28,6 +28,8 @@ const switchControl = (setting, label) => `
 
 const UPLOAD_ICON = icon('<path d="M8 11V3M5 6l3-3 3 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 11v2h10v-2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>');
 
+const panelTitle = (step, title) => `<h3 class="cb-panel__title"><span class="cb-panel__step" aria-hidden="true">${step}</span>${title}</h3>`;
+
 const dataSourceTab = (dataSource, label) => `
   <button type="button" role="tab" class="cb-tab" data-action="choose-data-source" data-data-source="${dataSource}"
     data-id="tab-${dataSource}" data-controls="panel-${dataSource}">${label}</button>`;
@@ -54,7 +56,7 @@ const CSV_PANEL = `
 const DATA_PANEL = `
   <section class="cb-panel">
     <header class="cb-panel__header">
-      <h3 class="cb-panel__title">Data</h3>
+      ${panelTitle(1, 'Data')}
       <span class="cb-badge" data-part="rowAndColumnCount" role="status"></span>
     </header>
     <div class="cb-tabs" role="tablist" aria-label="Data source" data-part="dataSourceTabs">
@@ -68,7 +70,7 @@ const DATA_PANEL = `
 
 const CHART_PANEL = `
   <section class="cb-panel" data-part="chartPanel">
-    <header class="cb-panel__header"><h3 class="cb-panel__title">Chart</h3></header>
+    <header class="cb-panel__header">${panelTitle(2, 'Chart')}</header>
     <div class="cb-field">
       <span class="cb-label" aria-hidden="true">Chart type</span>
       <div class="cb-segmented" role="radiogroup" aria-label="Chart type" data-part="chartTypes">
@@ -103,7 +105,7 @@ const CHART_PANEL = `
 
 const PREVIEW_PANEL = `
   <section class="cb-panel cb-panel--preview" data-part="previewPanel">
-    <header class="cb-panel__header"><h3 class="cb-panel__title">Preview</h3></header>
+    <header class="cb-panel__header">${panelTitle(3, 'Preview')}</header>
     <figure data-part="figure"></figure>
   </section>`;
 

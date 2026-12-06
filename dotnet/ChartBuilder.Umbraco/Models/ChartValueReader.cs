@@ -71,6 +71,7 @@ public static class ChartValueReader
             Unit: ReadString(series, "unit"),
             Decimals: ReadDecimals(series),
             ShowValues: ReadTrue(series, "showValues"),
+            LabelPosition: ReadLabelPosition(series),
             Values: ReadArray(series, "values").Select(ReadNumber).ToList());
     }
 
@@ -82,6 +83,9 @@ public static class ChartValueReader
             ? new ChartAxis(ReadString(found, "title"), !(found.TryGetProperty("visible", out var visible) && visible.ValueKind == JsonValueKind.False))
             : new ChartAxis(string.Empty);
     }
+
+    private static string? ReadLabelPosition(JsonElement series) =>
+        ReadOptionalString(series, "labelPosition") is { } position && ChartLabelPositions.All.Contains(position) ? position : null;
 
     private static int? ReadDecimals(JsonElement series) =>
         series.TryGetProperty("decimals", out var decimals) && decimals.ValueKind == JsonValueKind.Number && decimals.TryGetInt32(out var count) && count is >= 0 and <= MaximumDecimals

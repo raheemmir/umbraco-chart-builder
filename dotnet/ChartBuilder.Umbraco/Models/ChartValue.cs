@@ -11,11 +11,22 @@ public static class ChartSeriesTypes
     internal static readonly IReadOnlyList<string> All = [Bar, Line, Off];
 }
 
+public static class ChartLabelPositions
+{
+    public const string Outside = "outside";
+    public const string Inside = "inside";
+    public const string Centre = "centre";
+    public const string Above = "above";
+    public const string Below = "below";
+
+    internal static readonly IReadOnlyList<string> All = [Outside, Inside, Centre, Above, Below];
+}
+
 public sealed record ChartAxis(string Title, bool Visible = true);
 
 public sealed record ChartAxes(ChartAxis Left, ChartAxis Right);
 
-public sealed record ChartSeries(string Name, string Type, string Color, string Unit, int? Decimals, bool ShowValues, IReadOnlyList<double?> Values)
+public sealed record ChartSeries(string Name, string Type, string Color, string Unit, int? Decimals, bool ShowValues, string? LabelPosition, IReadOnlyList<double?> Values)
 {
     [JsonIgnore]
     public bool IsShown => Type != ChartSeriesTypes.Off;

@@ -16,14 +16,14 @@ CHART BUILDER REPOSITORY (GitHub)
       │  npm run package
       ▼
 artifacts/nuget/
-  ChartBuilder.Umbraco.13.0.0-beta.1.nupkg    for Umbraco 13
-  ChartBuilder.Umbraco.17.0.0-beta.1.nupkg    for Umbraco 17
+  ChartBuilder.Umbraco.13.0.0-beta.2.nupkg    for Umbraco 13
+  ChartBuilder.Umbraco.17.0.0-beta.2.nupkg    for Umbraco 17
       │
       │  copy the one matching the site's Umbraco version
       │  (or download it from a GitHub Release)
       ▼
 CLIENT SITE REPOSITORY (GitHub, one per site)
-  local-packages/ChartBuilder.Umbraco.13.0.0-beta.1.nupkg
+  local-packages/ChartBuilder.Umbraco.13.0.0-beta.2.nupkg
   nuget.config     "ChartBuilder.* comes from local-packages/"
   MySite.csproj    <PackageReference Include="ChartBuilder.Umbraco" />
   Views/…          @await Html.ChartBuilderAsync(…)
@@ -34,7 +34,7 @@ EVERY ENVIRONMENT (developer machines, build server, staging, live)
   builds the same site, with the same Chart Builder version
 ```
 
-* **The Chart Builder repository** holds the source. Running `npm run package` there builds the two package files into `artifacts/nuget/`: 13.x for Umbraco 13 and 17.x for Umbraco 17. Built files are not committed to the repository. Each version also gets a [GitHub Release](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository): a page on the repository's *Releases* tab with the `.nupkg` attached, named after the version (`v13.0.0-beta.1`, `v17.0.0-beta.1`). It's just a page with a file on it, not a package server, and it means nobody has to build Chart Builder to install it.
+* **The Chart Builder repository** holds the source. Running `npm run package` there builds the two package files into `artifacts/nuget/`: 13.x for Umbraco 13 and 17.x for Umbraco 17. Built files are not committed to the repository. Each version also gets a [GitHub Release](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository): a page on the repository's *Releases* tab with the `.nupkg` attached, named after the version (`v13.0.0-beta.2`, `v17.0.0-beta.2`). It's just a page with a file on it, not a package server, and it means nobody has to build Chart Builder to install it.
 * **Each client site's repository** holds one `.nupkg` file (the one matching its Umbraco version), a `nuget.config` that tells .NET where to find it, and a one-line package reference in the site's `.csproj`. These are committed like any other file.
 
 ### What the package contains, and why it stays isolated
@@ -49,7 +49,7 @@ A `.nupkg` is a zip file. Chart Builder's contains:
 
 ## Install into an existing site
 
-You need the site's Umbraco version to match a package: Umbraco 13 (.NET 8) uses the 13.x package, Umbraco 17 (.NET 10) uses 17.x. The steps use `13.0.0-beta.1`; use the version you're installing.
+You need the site's Umbraco version to match a package: Umbraco 13 (.NET 8) uses the 13.x package, Umbraco 17 (.NET 10) uses 17.x. The steps use `13.0.0-beta.2`; use the version you're installing.
 
 ### 1. Get the package file
 
@@ -64,7 +64,7 @@ MyClientSite/                                      ← repository root
 ├── MyClientSite.sln
 ├── nuget.config                                   ← step 3
 ├── local-packages/
-│   └── ChartBuilder.Umbraco.13.0.0-beta.1.nupkg  ← step 2
+│   └── ChartBuilder.Umbraco.13.0.0-beta.2.nupkg  ← step 2
 └── src/MyClientSite.Web/
     ├── MyClientSite.Web.csproj                    ← step 4
     └── Views/…                                    ← step 6
@@ -104,16 +104,16 @@ If the site already has a `nuget.config`, merge these entries into it rather tha
 From the folder with the site's `.csproj`:
 
 ```bash
-dotnet add package ChartBuilder.Umbraco --version 13.0.0-beta.1
+dotnet add package ChartBuilder.Umbraco --version 13.0.0-beta.2
 ```
 
 This adds one line to the `.csproj`:
 
 ```xml
-<PackageReference Include="ChartBuilder.Umbraco" Version="13.0.0-beta.1" />
+<PackageReference Include="ChartBuilder.Umbraco" Version="13.0.0-beta.2" />
 ```
 
-The `--version` is required while versions end in `-beta`, because NuGet otherwise only picks final releases. If the site uses central package management (a `Directory.Packages.props` file), the version goes there instead: `<PackageVersion Include="ChartBuilder.Umbraco" Version="13.0.0-beta.1" />`.
+The `--version` is required while versions end in `-beta`, because NuGet otherwise only picks final releases. If the site uses central package management (a `Directory.Packages.props` file), the version goes there instead: `<PackageVersion Include="ChartBuilder.Umbraco" Version="13.0.0-beta.2" />`.
 
 ### 5. Build, run and check
 
@@ -134,7 +134,7 @@ The whole change is:
 
 | File | Why |
 |---|---|
-| `local-packages/ChartBuilder.Umbraco.13.0.0-beta.1.nupkg` | the package |
+| `local-packages/ChartBuilder.Umbraco.13.0.0-beta.2.nupkg` | the package |
 | `nuget.config` | where to find it |
 | the site's `.csproj` (or `Directory.Packages.props`) | which version the site uses |
 | the views that render charts, and any CSS | the site's own use of it |
@@ -181,7 +181,7 @@ Each new version has a new version number, for example `13.0.0-beta.1` → `13.0
 
 **Saved charts are not affected.** Charts are stored in format version 1 (`"version": 1` in the JSON), which is separate from the package version. Updates keep reading it, and new fields only ever get added with defaults. If the stored format ever has to change, the package that changes it also reads the old format, and the changelog says so.
 
-**Never reuse a version number for different contents.** NuGet copies each package into a cache on every machine (`~/.nuget/packages/`) and never looks at the file again for the same version. If two builds share a number, some machines silently keep the old one. When testing an unreleased change in a site, give it its own prerelease number (for example `13.0.0-beta.2`).
+**Never reuse a version number for different contents.** NuGet copies each package into a cache on every machine (`~/.nuget/packages/`) and never looks at the file again for the same version. If two builds share a number, some machines silently keep the old one. When testing an unreleased change in a site, give it its own prerelease number (for example `13.0.0-beta.3`).
 
 ## Removing Chart Builder
 
@@ -199,7 +199,7 @@ Each new version has a new version number, for example `13.0.0-beta.1` → `13.0
 | `NU1202: Package ChartBuilder.Umbraco … is not compatible with net8.0` (or `net10.0`) | The wrong package for the site's Umbraco version: 13.x is for Umbraco 13 (.NET 8), 17.x for Umbraco 17 (.NET 10). |
 | The Data Type says its property editor is missing | The data arrived before the code (deploy the package first), or the site wasn't restarted after installing. |
 | A new version installed but the backoffice still behaves like the old one | The version number was reused (see *Updating*), or the browser cached the old files: hard-refresh the backoffice. |
-| The chart's title shows on the page but no chart | `IncludeAssets` is `false` in `appsettings.json` and the layout doesn't load `chart-builder.js` itself ([README §1](README.md#1-install)), or the browser console shows a script error from the site's own code. |
+| The chart's title shows on the page but no chart | `IncludeAssets` is `false` in `appsettings.json` and the layout has no `@Html.ChartBuilderAssets()` and doesn't load `chart-builder.js` itself ([README §1](README.md#1-install)), or the browser console shows a script error from the site's own code. |
 
 ## Later: moving to a package server
 

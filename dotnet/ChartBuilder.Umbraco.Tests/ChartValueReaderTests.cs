@@ -19,8 +19,11 @@ public class ChartValueReaderTests
         Assert.Equal(["Revenue", "Costs", "Margin"], chart.Series.Select(s => s.Name));
         Assert.Equal([12400, 13950, -2100.5], chart.Series[0].Values);
         Assert.Equal(2, chart.Series[0].Decimals);
-        Assert.False(chart.Series[0].ShowValues);
+        Assert.True(chart.Series[0].ShowValues);
+        Assert.Equal("inside", chart.Series[0].LabelPosition);
         Assert.True(chart.Series[2].ShowValues);
+        Assert.Equal("below", chart.Series[2].LabelPosition);
+        Assert.Null(chart.Series[1].LabelPosition);
         Assert.Equal(1, chart.Series[2].Decimals);
         Assert.True(chart.Axes.Left.Visible);
         Assert.False(chart.Axes.Right.Visible);
@@ -78,7 +81,19 @@ public class ChartValueReaderTests
         Assert.Equal(("A", "bar", string.Empty, string.Empty), (series.Name, series.Type, series.Color, series.Unit));
         Assert.Null(series.Decimals);
         Assert.False(series.ShowValues);
+        Assert.Null(series.LabelPosition);
         Assert.Equal([1, null, null], series.Values);
+    }
+
+    [Theory]
+    [InlineData("\"middle\"")]
+    [InlineData("\"Inside\"")]
+    [InlineData("1")]
+    [InlineData("null")]
+    public void Reads_an_unknown_label_position_as_the_default(string position)
+    {
+        var chart = ChartValueReader.Read($$"""{ "version": 1, "labels": ["a"], "series": [{ "name": "A", "labelPosition": {{position}}, "values": [1] }] }""")!;
+        Assert.Null(Assert.Single(chart.Series).LabelPosition);
     }
 
     [Theory]

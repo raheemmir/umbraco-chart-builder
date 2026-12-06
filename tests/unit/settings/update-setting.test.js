@@ -30,8 +30,15 @@ describe('updateSetting', () => {
     expect(updateSetting(settings, 'seriesColor', 'red', { column: 'Margin' }).series[1].color).toBe('');
   });
 
-  it('shows or hides values on one series, and the right axis', () => {
-    expect(updateSetting(settings, 'seriesShowValues', true, { column: 'Margin' }).series[1].showValues).toBe(true);
+  it('turns labels on at a position, or off, keeping the last position', () => {
+    const inside = updateSetting(settings, 'seriesLabels', 'inside', { column: 'Revenue' });
+    expect(inside.series[0]).toMatchObject({ showValues: true, labelPosition: 'inside' });
+    const off = updateSetting(inside, 'seriesLabels', 'off', { column: 'Revenue' });
+    expect(off.series[0]).toMatchObject({ showValues: false, labelPosition: 'inside' });
+    expect(updateSetting(settings, 'seriesLabels', 'middle', { column: 'Revenue' }).series[0]).toEqual(settings.series[0]);
+  });
+
+  it('shows or hides the right axis', () => {
     expect(updateSetting(settings, 'showRightAxis', false).showRightAxis).toBe(false);
   });
 
@@ -57,7 +64,7 @@ describe('updateSetting', () => {
   it('rejects unknown and removed settings', () => {
     expect(isKnownSetting('stackBars')).toBe(true);
     expect(isKnownSetting('toString')).toBe(false);
-    for (const removed of ['xAxisColumn', 'seriesAxis', 'transpose', 'showChart', 'show', 'colorScheme']) expect(isKnownSetting(removed)).toBe(false);
+    for (const removed of ['xAxisColumn', 'seriesAxis', 'seriesShowValues', 'transpose', 'showChart', 'show', 'colorScheme']) expect(isKnownSetting(removed)).toBe(false);
     expect(() => updateSetting(settings, 'nope', 1)).toThrow(/Unknown setting/);
   });
 });

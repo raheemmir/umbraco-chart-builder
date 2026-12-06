@@ -13,7 +13,7 @@ Chart Builder is the NuGet package `ChartBuilder.Umbraco` (13.x for Umbraco 13, 
 The package isn't on a package server. Each site keeps the `.nupkg` file in a `local-packages/` folder in its own repository, with a `nuget.config` pointing at it; [INSTALLING.md](INSTALLING.md) has the steps. Then:
 
 ```bash
-dotnet add package ChartBuilder.Umbraco --version 13.0.0-beta.1
+dotnet add package ChartBuilder.Umbraco --version 13.0.0-beta.2
 ```
 
 Use 13.x for Umbraco 13 (.NET 8) and 17.x for Umbraco 17 (.NET 10). Restart the site. The package registers:
@@ -33,13 +33,13 @@ Optional settings in `appsettings.json`:
 }
 ```
 
-* `IncludeAssets`: when false, the renderer doesn't add `chart-builder.css` and the script; include them in your layout yourself.
-* `UsePageChartJs`: when true, the renderer adds `chart-builder.no-chartjs.js`, which uses the Chart.js the page already loads.
+* `IncludeAssets`: by default the first chart on a page adds `chart-builder.css` and the script just before itself. Set it to false to load them yourself instead, usually with `@Html.ChartBuilderAssets()` in your layout's `<head>` (see *Assets* in [section 5](#5-rendering-on-the-website)), or from the site's own build.
+* `UsePageChartJs`: when true, the script added is `chart-builder.no-chartjs.js`, which uses the Chart.js the page already loads.
 
 ## 2. Set it up in the backoffice
 
 1. **Data Type:** Settings → Data Types → create one using the **Chart Builder** property editor (Rich Content group). Its settings:
-   * **Colour palette:** the colours editors can pick for each series, usually the brand colours. New series take them in order. Leave it empty for the built-in palette.
+   * **Colour palette:** the colours editors can pick for each series, usually the brand colours. New series take them in order. Leave it empty for the built-in palette, whose ten colours all have at least 3:1 contrast against a white page (the WCAG 2.1 guideline for chart marks); if you set your own, check them against the site's background.
    * **Allow custom colours:** lets editors pick any colour, not only the palette.
 2. **Element Type:** create "Data Visualization" with a property `visualization` using that Data Type.
 3. **Blocks:** in a Block List or Block Grid Data Type, *Add Block* → Data Visualization. An overlay size of **Large** gives the chart room.
@@ -66,13 +66,17 @@ The editor has three panels:
 * **Data:** three ways to provide the table. All three produce the same tab-separated text, so nothing downstream cares which was used.
   * **Paste from Excel:** copy cells in Excel and paste them into the text box.
   * **Import CSV:** choose a `.csv` file or drop it on the panel. Quoted cells (`"$1,200"`, `"East, coastal"`) and the byte-order mark Excel adds are handled. Files up to 5 MB.
-  * **Edit as table:** type into a grid with a header row, add or remove rows and columns, or paste several cells from Excel into any cell to fill the grid from there. Data with more than 200 rows is shown but not editable here; edit it in Excel and paste it again.
+  * **Edit as table:** type into a grid with a header row, add or remove rows and columns, or paste several cells from Excel into any cell to fill the grid from there. The keys work as in Excel: arrow keys move between cells (left and right once the caret reaches the end of the text), Enter moves down and adds a row at the bottom, Shift+Enter moves up, Tab moves right, and Escape undoes the change to the current cell. Data with more than 200 rows is shown but not editable here; edit it in Excel and paste it again.
 
   The badge shows the detected rows and columns, and warnings explain anything that can't be charted. The first row is the header and the first column holds the labels along the x-axis.
 * **Chart:**
   * **Chart type** sets every series at once: *Bars*, *Lines*, or *Bars + line*. Bars + line draws the first series as bars. Series in the same unit stay bars and series in another unit become lines; when every series shares a unit, everything after the first becomes a line.
-  * **Bars + line also gives the Excel look:** the lines show their values on each point (`$150`, `82.5%`) and the right axis is hidden, so the line keeps its own scale without a second set of ticks. Both can be changed afterwards. *Bars* and *Lines* turn values off and show the right axis again.
-  * **Series** lists every column after the first. Click the colour dot to pick its colour from the palette (or any colour, if the Data Type allows it), choose *Bar*, *Line* or *Off*, and switch **Values** on to print each value above its point or bar.
+  * **Bars + line also gives the Excel look:** the lines show their values on each point (`$150`, `82.5%`) and the right axis is hidden, so the line keeps its own scale without a second set of ticks. Both can be changed afterwards. *Bars* and *Lines* turn labels off and show the right axis again.
+  * **Series** lists every column after the first. Click the colour dot to pick its colour from the palette (or any colour, if the Data Type allows it), choose *Bar*, *Line* or *Off*, and use **Labels** to print each value on the chart and choose where:
+    * bars: *Outside* (above the bar, below a negative one), *Inside* (in the top of the bar, white or black text) or *Centre* (middle of the bar or segment);
+    * lines: *Above* or *Below* each point.
+
+    Labels go exactly where chosen; nothing moves them. The one exception: a bar too short or too narrow to hold an *Inside* or *Centre* label shows it *Outside*, so it never draws light text off the bar. Where two series' labels collide, pick another position for one of them, or turn its labels off. Every value is always in the tooltip.
   * **Axes are automatic.** Series in the same unit as the first shown series use the left axis; the others use the right axis. *Show right axis* appears when there is one.
   * **Values keep the spreadsheet's decimal places.** A column pasted as `20.0%` and `15.2%` is labelled `20.0%`, not `20%`, in value labels and tooltips, and shows `20.0%` again when the chart is reopened.
   * *Stack bars* appears when two or more series are bars.
@@ -96,15 +100,15 @@ The property saves the chart, ready for any reader:
   "series": [
     {
       "name": "Sales ($K)", "type": "bar", "color": "#2563eb", "unit": "$",
-      "decimals": 1, "showValues": false, "values": [120.5, 134, 148.2, 151.7]
+      "decimals": 1, "showValues": false, "labelPosition": null, "values": [120.5, 134, 148.2, 151.7]
     },
     {
       "name": "Satisfaction", "type": "line", "color": "#f97316", "unit": "%",
-      "decimals": 1, "showValues": true, "values": [82.5, 84, 83.1, null]
+      "decimals": 1, "showValues": true, "labelPosition": "below", "values": [82.5, 84, 83.1, null]
     },
     {
       "name": "Orders", "type": "off", "color": "#16a34a", "unit": "",
-      "decimals": 0, "showValues": false, "values": [310, 342, 365, 371]
+      "decimals": 0, "showValues": false, "labelPosition": null, "values": [310, 342, 365, 371]
     }
   ],
   "stacked": false,
@@ -118,7 +122,7 @@ The property saves the chart, ready for any reader:
 * `values` are numbers, with `null` for a gap (never 0). `unit` is `""`, `$`, `%`, `C$`, `CA$`, `US$`, `CAD` or `USD`.
 * `type` is `bar`, `line` or `off`. Series that are off are kept so the editor can show them again.
 * Every series has a `color`, as picked in the editor.
-* `decimals` is the most decimal places the column had in the spreadsheet; `showValues` prints each value on the chart; `axes.right.visible` hides the right axis. If a reader meets a chart without them, it uses `decimals: null` (formatted as needed), `showValues: false` and visible axes.
+* `decimals` is the most decimal places the column had in the spreadsheet; `showValues` prints each value on the chart, and `labelPosition` says where: `outside`, `inside` or `centre` for bars, `above` or `below` for lines, or `null` for the default (`outside` for bars, `above` for lines; a position the series type doesn't have also means the default). `axes.right.visible` hides the right axis. If a reader meets a chart without them, it uses `decimals: null` (formatted as needed), `showValues: false`, `labelPosition: null` and visible axes.
 * Columns that aren't numeric are not saved; only the first column becomes `labels`.
 * When an editor reopens the chart, the table is rebuilt from these values (`$12,400`, `26.6%`, an empty cell for a gap).
 * An empty property saves an empty string, so *Mandatory* validation works.
@@ -132,51 +136,71 @@ Colours belong to the chart and are chosen in the editor. CSS only styles what's
 ```css
 .chart-builder {
   --chart-font-family: "Inter", system-ui, sans-serif;
-  --chart-text-color: #0f172a;
-  --chart-axis-color: #5b6478;
-  --chart-grid-color: #e9edf3;
+  --chart-text-color: #0a0a0a;
+  --chart-axis-color: #404040;
+  --chart-grid-color: #e5e5e5;
+  --chart-font-size: 13px;
+  --chart-tooltip-background: #ffffff;
+  --chart-tooltip-text-color: #0a0a0a;
   --chart-height: 360px;
+}
+
+@media (max-width: 600px) {
+  .chart-builder {
+    --chart-font-size: 11px;
+  }
 }
 ```
 
 | Custom property | What it styles | Default |
 |---|---|---|
 | `--chart-font-family` | All text in the chart, legend, title and source | Inherited |
-| `--chart-text-color` | Title and legend | `#1e293b` |
-| `--chart-axis-color` | Axis labels, axis titles, description and source | `#64748b` |
-| `--chart-grid-color` | Grid lines | `#e8ecf2` |
+| `--chart-text-color` | Title, legend, and value labels outside bars and above or below lines | `#171717` |
+| `--chart-axis-color` | Axis labels, axis titles, description and source | `#525252` |
+| `--chart-grid-color` | Grid lines and the x-axis line | `rgba(0, 0, 0, 0.1)` |
+| `--chart-font-size` | Text drawn in the chart: axis labels and titles, legend, tooltip, value labels. Any CSS length (`13px`, `0.8rem`, `1em`, `clamp(…)`); a plain number means pixels. The title, description and source are HTML: size them with ordinary CSS on their classes | `12px` |
+| `--chart-tooltip-background` | Tooltip background | `rgba(0, 0, 0, 0.8)` |
+| `--chart-tooltip-text-color` | Tooltip title and text | `#fff` |
 | `--chart-height` | Height of the chart area | `340px` |
+
+The chart reads these when it's drawn, and again whenever it resizes, so values set in media queries apply as the window crosses the breakpoint. Values changed by script (a dark-mode switch, for example) need `ChartBuilder.renderAll()`. A redraw for new values runs the `chart-builder:before-render` event and hooks again.
 
 Every built-in style uses `:where()`, which has zero specificity, so a project's own CSS always wins. Class names (`.chart-builder__title`, `__description`, `__chart`, `__source`) can be styled directly too.
 
-The backoffice preview uses the default styling; the chart's colours, types and labels are the same as on the site.
+The backoffice preview doesn't use your site's CSS: its text and grid colours follow the backoffice (including Umbraco 17's dark theme). The chart's series colours, types and labels are the same as on the site.
 
 ## 5. Rendering on the website
 
-Whatever the property is called, the template gets a typed `ChartValue`. To draw it exactly as the backoffice showed it:
+In a view, a Chart Builder property is a typed `ChartValue`, for example `Model.Chart` for a property with the alias `chart` when you use Models Builder. One line draws it exactly as the backoffice preview showed it:
 
 ```cshtml
 @await Html.ChartBuilderAsync(Model.Chart)
 ```
 
-`Html.ChartBuilderAsync` is in the `Umbraco.Extensions` namespace, which Umbraco views already import. It also accepts the raw JSON string, and a second argument:
+This outputs the chart's `<figure>` (see [The HTML](#the-html)) and, the first time a chart appears on the page, the script and stylesheet that draw it. If the property is empty, it outputs nothing. `Html.ChartBuilderAsync` is in the `Umbraco.Extensions` namespace, which Umbraco views already import. It also accepts the saved JSON as a string.
+
+**Options.** An optional second argument changes how one chart is output:
 
 ```cshtml
 @await Html.ChartBuilderAsync(Model.Chart, new ChartRenderOptions
 {
     CssClass = "wide",
     Manual = false,
-    IncludeAssets = true,
 })
 ```
 
-Or, after `@addTagHelper *, ChartBuilder.Umbraco` in `_ViewImports.cshtml`:
+* `CssClass`: extra classes on the `<figure>`, for your own styling.
+* `Manual`: when true, outputs the figure and its data but doesn't draw the chart, so your own script can (see [Customising the chart](#customising-the-chart), option 3).
+
+**Tag helper.** The same thing as a tag. Add `@addTagHelper *, ChartBuilder.Umbraco` to `Views/_ViewImports.cshtml`, then:
 
 ```cshtml
 <chart-builder value="@Model.Chart" class="wide" />
 ```
 
-**Block Grid** (`Views/Partials/blockgrid/Components/dataVisualization.cshtml`, named after the Element Type alias):
+The options are the attributes `class` and `manual`.
+
+**In a Block Grid or Block List.** A block's view gets the block, not the page, so read the chart from `Model.Content` by its property alias. For an Element Type with the alias `dataVisualization` and a Chart Builder property `visualization`, the Block Grid view is `Views/Partials/blockgrid/Components/dataVisualization.cshtml`:
 
 ```cshtml
 @using ChartBuilder.Umbraco.Models
@@ -186,9 +210,9 @@ Or, after `@addTagHelper *, ChartBuilder.Umbraco` in `_ViewImports.cshtml`:
 @await Html.ChartBuilderAsync(Model.Content.Value<ChartValue>("visualization"))
 ```
 
-The page template renders the grid as usual, with `@await Html.GetBlockGridHtmlAsync(Model, "grid")`. Umbraco doesn't ship the grid's layout CSS for the website, so the project provides it (see Umbraco's Block Grid documentation). The chart resizes to whatever column span the block gets. For a **Block List**, use `blocklist/Components/` and `BlockListItem`.
+The page template renders the grid as usual, with `@await Html.GetBlockGridHtmlAsync(Model, "grid")`. Umbraco doesn't ship the grid's layout CSS for the website, so the project provides it (see Umbraco's Block Grid documentation). The chart resizes to whatever column span the block gets. For a **Block List**, put the view in `Views/Partials/blocklist/Components/` and use `BlockListItem`.
 
-**Reading the data in C#:**
+**Reading the data in C#.** To output the numbers yourself, for example as a table or a summary, use the `ChartValue`'s properties:
 
 ```cshtml
 @foreach (var series in Model.Chart.ShownSeries)
@@ -198,11 +222,11 @@ The page template renders the grid as usual, with `@await Html.GetBlockGridHtmlA
 }
 ```
 
-`ChartValue` has `Title`, `Description`, `Source`, `LabelColumn`, `Labels`, `Series` (`Name`, `Type` is `bar`/`line`/`off`, `Color`, `Unit`, `Decimals`, `ShowValues`, `Values` with `null` for gaps), `Stacked`, `Axes.Left` and `Axes.Right` (`Title`, `Visible`), plus `ShownSeries`, `HasChart` and `Json` (the saved JSON). A property that holds no chart gives `null`, and `Html.ChartBuilderAsync(null)` renders nothing.
+`ChartValue` has `Title`, `Description`, `Source`, `LabelColumn`, `Labels`, `Series` (`Name`, `Type` is `bar`/`line`/`off`, `Color`, `Unit`, `Decimals`, `ShowValues`, `LabelPosition`, `Values` with `null` for gaps), `Stacked`, `Axes.Left` and `Axes.Right` (`Title`, `Visible`), plus `ShownSeries`, `HasChart` and `Json` (the saved JSON). An empty property gives `null`.
 
-**Overriding the HTML:** copy [dotnet/ChartBuilder.Umbraco/Views/Partials/ChartBuilder/Chart.cshtml](dotnet/ChartBuilder.Umbraco/Views/Partials/ChartBuilder/Chart.cshtml) from this repository to `Views/Partials/ChartBuilder/Chart.cshtml` in your site; the site's copy wins over the package's. Its model is `ChartBuilder.Umbraco.Rendering.ChartViewModel`.
+**Overriding the HTML.** Copy [dotnet/ChartBuilder.Umbraco/Views/Partials/ChartBuilder/Chart.cshtml](dotnet/ChartBuilder.Umbraco/Views/Partials/ChartBuilder/Chart.cshtml) from this repository to `Views/Partials/ChartBuilder/Chart.cshtml` in your site; the site's copy wins over the package's. Its model is `ChartBuilder.Umbraco.Rendering.ChartViewModel`.
 
-**Headless:** the Delivery API (v1 on Umbraco 13, v2 on 17) returns the property as the saved chart object (`{ "labels": [...], "series": [...], ... }`), not a string.
+**Headless.** The Delivery API (v1 on Umbraco 13, v2 on 17) returns the property as the saved chart object (`{ "labels": [...], "series": [...], ... }`), not a string.
 
 ### The HTML
 
@@ -224,7 +248,7 @@ The default renders:
 ```
 
 * **On the server:** the title, description and source are plain HTML.
-* **In the browser:** `chart-builder.js` builds the Chart.js config from the saved value with the same function as the backoffice preview, and draws it with `new Chart(canvas, config)`. It also adds a table of the data that only screen readers see. The script and `chart-builder.css` are included once per page.
+* **In the browser:** `chart-builder.js` builds the Chart.js config from the saved value with the same function as the backoffice preview, and draws it with `new Chart(canvas, config)`. It also adds a table of the data that only screen readers see. The script and `chart-builder.css` are included once per page. Their URLs end in `?v=<package version>`, so after an update browsers and CDNs fetch the new files instead of cached ones.
 
 ### Customising the chart
 
@@ -237,12 +261,12 @@ Everything works on a standard Chart.js config (`{ type, data: { labels, dataset
 ```js
 document.addEventListener('chart-builder:before-render', (event) => {
   const { config, value } = event.detail;
-  config.options.plugins.legend.position = 'bottom';
+  config.options.plugins.legend.position = 'top';
   if (value.labels.length > 12) config.options.scales.x.ticks.maxRotation = 45;
 });
 ```
 
-Value labels are drawn by a small plugin in the config. Its options are at `config.options.plugins.chartBuilderValueLabels` (`color`, `fontFamily`, `fontSize`, `fontWeight`, `offset`, `hideAboveCategoryCount`), and each dataset has `showValues` and `decimals`. To use the official `chartjs-plugin-datalabels` instead, set `showValues` to false on the datasets and add that plugin.
+Value labels are drawn by a small plugin in the config. Its options are at `config.options.plugins.chartBuilderValueLabels` (`color`, `fontFamily`, `fontSize`, `fontWeight`, `offset`, `hideAboveCategoryCount`, `insidePadding`, and `insideText` with the `{ light, dark }` text colours for labels inside bars), and each dataset has `showValues`, `labelPosition` and `decimals`. To use the official `chartjs-plugin-datalabels` instead, set `showValues` to false on the datasets and add that plugin.
 
 Listen on one figure to change only that chart. Scripts that run after `chart-builder.js` can also use `ChartBuilder.onBeforeRender((config, { value, element }) => …)`. It returns a function that removes the hook, and it runs before the event.
 
@@ -260,10 +284,18 @@ new Chart(figure.querySelector('canvas'), config);
 
 **4. Read the data.** Parse the saved JSON yourself (C#, a headless front end, anything), or use `ChartBuilder.readValue(value)` in the browser, and render however you like.
 
-**Assets.** Use `IncludeAssets` per chart (`ChartRenderOptions`) or in `appsettings.json`, or set `Context.Items["ChartBuilder.AssetsIncluded"] = true` before the first chart. The plugin folder has two scripts:
+**Assets.** By default the first chart on a page adds the stylesheet and script just before its `<figure>`, and later charts don't. To put them in the `<head>` instead, set `"IncludeAssets": false` in `appsettings.json` (section 1) and add this to your layout's `<head>`:
 
-* `chart-builder.js` (207 KB, 72 KB gzipped) includes Chart.js with bar and line charts.
-* `chart-builder.no-chartjs.js` (12 KB, 5 KB gzipped) uses the Chart.js the page already loads (`window.Chart`, version 4). Load Chart.js first. Use it when the site already has Chart.js, needs other chart types or plugins, or wants one copy of Chart.js.
+```cshtml
+@Html.ChartBuilderAssets()
+```
+
+It writes the `<link>` and a deferred `<script>`, with the package version in their URLs so browsers fetch the new files after an update, and it follows `UsePageChartJs`. It outputs them once per page, so a chart never adds them a second time. To load the files from your own build instead, leave the helper out, and add a `?v=` query string that you change on each update.
+
+The plugin folder has two scripts:
+
+* `chart-builder.js` (210 KB, 73 KB gzipped) includes Chart.js with bar and line charts.
+* `chart-builder.no-chartjs.js` (15 KB, 6 KB gzipped) uses the Chart.js the page already loads (`window.Chart`, version 4). Load Chart.js first. Use it when the site already has Chart.js, needs other chart types or plugins, or wants one copy of Chart.js.
 
 ### `window.ChartBuilder`
 
@@ -314,7 +346,7 @@ amount = digits ("," three-digits)… ["." digits]  |  "." digits
 **Other limits**
 
 * Mixed units within one column are charted but flagged.
-* Value labels switch off when a chart has more than 24 categories, where they would overlap. Labels can sit on top of a bar where a line crosses it, as in Excel.
+* Value labels switch off when a chart has more than 24 categories, where they would overlap. Labels are never moved to avoid each other: where a line's labels meet a bar's, choose another position for one series or turn its labels off.
 * Dates are text categories; there is no time scale.
 * Text columns other than the first aren't saved, and cells that couldn't be read as numbers are saved as gaps.
 * `chart-builder.js` includes only bar and line charts. Other chart types set in a hook need `chart-builder.no-chartjs.js` with the full Chart.js on the page.

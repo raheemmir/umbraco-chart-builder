@@ -27,6 +27,7 @@ export function toChartValue(settings, { spreadsheet = parseSpreadsheet(settings
       unit: unitOf(column),
       decimals: column.decimals,
       showValues: s.showValues === true,
+      labelPosition: s.labelPosition ?? null,
       values: column.values,
     })),
     stacked: settings.stackBars,
@@ -57,7 +58,7 @@ function settingsFromChartValue(chart) {
   const grid = chartValueToGrid(chart);
   return {
     pastedText: grid.length > 0 ? gridToTabSeparated(grid) : '',
-    series: chart.series.map((s) => ({ column: s.name, display: s.type, color: s.color, showValues: s.showValues })),
+    series: chart.series.map((s) => ({ column: s.name, display: s.type, color: s.color, showValues: s.showValues, labelPosition: s.labelPosition })),
     stackBars: chart.stacked,
     showRightAxis: chart.axes.right.visible,
     text: {

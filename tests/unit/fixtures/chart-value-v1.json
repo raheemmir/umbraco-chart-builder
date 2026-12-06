@@ -16,7 +16,8 @@
       "color": "#00c85a",
       "unit": "$",
       "decimals": 2,
-      "showValues": false,
+      "showValues": true,
+      "labelPosition": "inside",
       "values": [
         12400,
         13950,
@@ -30,6 +31,7 @@
       "unit": "$",
       "decimals": 0,
       "showValues": false,
+      "labelPosition": null,
       "values": [
         9100,
         null,
@@ -43,6 +45,7 @@
       "unit": "%",
       "decimals": 1,
       "showValues": true,
+      "labelPosition": "below",
       "values": [
         26.6,
         29.7,

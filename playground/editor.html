@@ -14,13 +14,22 @@
     .instance h2, .block-canvas h2 { margin: 0 0 12px; font-size: 15px; }
     .block-canvas chart-builder-preview { background: #fff; border: 1px solid #d0d4de; border-radius: 8px; padding: 16px; }
     .tools { display: flex; gap: 8px; }
-    button { padding: 6px 12px; font: inherit; font-size: 13px; border: 1px solid #d0d4de; border-radius: 6px; background: #fff; cursor: pointer; }
+    .tools button { padding: 6px 12px; font: inherit; font-size: 13px; border: 1px solid #d0d4de; border-radius: 6px; background: #fff; cursor: pointer; }
+    body.umbraco-dark {
+      --uui-color-surface: #2d333b; --uui-color-surface-alt: #373e47; --uui-color-border: #434c56; --uui-color-border-standalone: #545d68;
+      --uui-color-text: #eeeeef; --uui-color-text-alt: #eeeeef; --uui-color-selected: #316dca; --uui-color-selected-contrast: #eeeeef;
+      --uui-color-warning-standalone: #af7c12; --uui-color-danger-standalone: #ca3b37; --uui-color-positive-standalone: #347d39;
+      background: #21262e; color: #eeeeef;
+    }
+    body.umbraco-dark :is(.tools button, pre, .block-canvas chart-builder-preview) { background: #2d333b; color: #eeeeef; border-color: #434c56; }
+    .theme-switch { display: flex; gap: 8px; align-items: center; font-size: 13px; }
     pre { max-height: 160px; margin: 0; padding: 10px; overflow: auto; background: #fff; border-radius: 6px; font-size: 11px; white-space: pre-wrap; word-break: break-all; }
   </style>
 </head>
 <body>
   <main>
     <h1>Chart Builder — editor playground</h1>
+    <label class="theme-switch"><input type="checkbox" data-action="dark-theme"> Umbraco 17 dark theme</label>
     <section class="instance">
       <h2>Editor 1 · default theme</h2>
       <chart-builder-editor id="editor-1"></chart-builder-editor>
@@ -51,6 +60,11 @@
     editorTwo.addEventListener('change', () => { blockPreview.value = editorTwo.value; });
 
     const sample = () => JSON.stringify(SALES_AND_GROSS_MARGIN);
+    document.querySelector('[data-action="dark-theme"]').addEventListener('change', (event) => {
+      document.body.classList.toggle('umbraco-dark', event.target.checked);
+      for (const editor of document.querySelectorAll('chart-builder-editor')) editor.config = editor.config;
+      blockPreview.config = config;
+    });
 
     for (const section of document.querySelectorAll('.instance')) {
       const editor = section.querySelector('chart-builder-editor');

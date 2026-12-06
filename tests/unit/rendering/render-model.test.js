@@ -28,8 +28,8 @@ describe('toRenderModel', () => {
     expect(chart.categories).toEqual(['Jul', 'Aug', 'Sep']);
     expect(chart.labelColumn).toBe('Month');
     expect(chart.series).toEqual([
-      { name: 'Sales', display: 'bar', axis: 'left', unit: '$', decimals: null, showValues: false, values: [48.5, 52, null], color: '#00c85a' },
-      { name: 'Satisfaction', display: 'line', axis: 'right', unit: '%', decimals: null, showValues: false, values: [82.4, 83, 85.1], color: '#0b1f3a' },
+      { name: 'Sales', display: 'bar', axis: 'left', unit: '$', decimals: null, showValues: false, labelPosition: 'outside', values: [48.5, 52, null], color: '#00c85a' },
+      { name: 'Satisfaction', display: 'line', axis: 'right', unit: '%', decimals: null, showValues: false, labelPosition: 'above', values: [82.4, 83, 85.1], color: '#0b1f3a' },
     ]);
     expect(chart.axes).toEqual({ left: { title: '$ thousands', unit: '$', visible: true }, right: { title: 'Satisfaction', unit: '%', visible: true } });
   });
@@ -41,6 +41,15 @@ describe('toRenderModel', () => {
     const { chart } = toRenderModel(JSON.stringify(saved));
     expect(chart.series[1]).toMatchObject({ showValues: true, decimals: 1 });
     expect(chart.axes.right.visible).toBe(false);
+  });
+
+  it('stacks bars only when two or more shown series are bars', () => {
+    const bar = (name, type = 'bar') => ({ name, type, color: '#111111', unit: '$', values: [1, 2, 3] });
+    const chartFor = (series) => toRenderModel(value({ stacked: true, series })).chart;
+    expect(chartFor([bar('A'), bar('B')])).toMatchObject({ canStackBars: true, stackBars: true });
+    expect(chartFor([bar('A'), bar('B', 'line')])).toMatchObject({ canStackBars: false, stackBars: false });
+    expect(chartFor([bar('A'), bar('B', 'off')])).toMatchObject({ canStackBars: false, stackBars: false });
+    expect(toRenderModel(value({ stacked: false, series: [bar('A'), bar('B')] })).chart).toMatchObject({ canStackBars: true, stackBars: false });
   });
 
   it('keeps every series on the left axis when they share a unit', () => {

@@ -40,6 +40,7 @@ test('imports a CSV file exported by Excel', async ({ page }) => {
   });
 
   await expect(ed.getByText('Imported “regions.csv”.')).toBeVisible();
+  await expect(ed.locator('[data-part="rowAndColumnCount"]')).toHaveClass(/cb-highlight/);
   await expect(ed.getByRole('status').first()).toHaveText('2 rows · 3 columns');
   expect(await datasetLabels(ed)).toEqual(['Units', 'Share']);
   expect(await ed.locator('canvas').evaluate((canvas) => window.Chart.getChart(canvas).data.labels)).toEqual(['North', 'East, coastal']);
@@ -86,6 +87,85 @@ test('builds a table by hand', async ({ page }) => {
   await expect(ed.getByRole('radiogroup', { name: 'Display for Costs' })).toBeVisible();
 });
 
+test('labels columns like a spreadsheet, marks the x-axis and right-aligns numbers', async ({ page }) => {
+  const ed = editor(page);
+  await tab(ed, 'Edit as table').click();
+  await cell(ed, 0, 1).fill('Month');
+  await cell(ed, 0, 2).fill('Revenue');
+  await cell(ed, 1, 1).fill('2026');
+  await cell(ed, 1, 2).fill('$100');
+
+  await expect(ed.locator('.cb-grid__column-letter')).toHaveText(['A', 'B', 'C']);
+  await expect(ed.locator('.cb-grid__column-heading').first()).toContainText('X-axis');
+  await expect(ed.getByRole('rowheader', { name: 'Headers' })).toBeAttached();
+  await expect(cell(ed, 1, 2)).toHaveCSS('text-align', 'right');
+  await expect(cell(ed, 1, 1)).toHaveCSS('text-align', 'start');
+  await expect(cell(ed, 1, 3)).toHaveCSS('text-align', 'start');
+
+  await cell(ed, 1, 2).fill('not a number');
+  await expect(cell(ed, 1, 2)).toHaveCSS('text-align', 'start');
+});
+
+test('moves between cells with the keyboard, like a spreadsheet', async ({ page }) => {
+  const ed = editor(page);
+  await tab(ed, 'Edit as table').click();
+  await cell(ed, 0, 1).fill('Month');
+  await cell(ed, 0, 2).fill('Revenue');
+  await cell(ed, 1, 1).fill('Jan');
+  await cell(ed, 1, 2).fill('$100');
+
+  await cell(ed, 0, 1).click();
+  await page.keyboard.press('ArrowDown');
+  await expect(cell(ed, 1, 1)).toBeFocused();
+  expect(await cell(ed, 1, 1).evaluate((input) => [input.selectionStart, input.selectionEnd])).toEqual([0, 3]);
+  await page.keyboard.press('ArrowRight');
+  await expect(cell(ed, 1, 2)).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await expect(cell(ed, 0, 2)).toBeFocused();
+  await page.keyboard.press('Shift+Enter');
+  await expect(cell(ed, 0, 2)).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(cell(ed, 1, 2)).toBeFocused();
+
+  const placeCaret = (position) => cell(ed, 1, 2).evaluate((input, at) => input.setSelectionRange(at, at), position);
+  await placeCaret(4);
+  await page.keyboard.press('ArrowLeft');
+  await expect(cell(ed, 1, 2)).toBeFocused();
+  expect(await cell(ed, 1, 2).evaluate((input) => input.selectionStart)).toBe(3);
+  await placeCaret(0);
+  await page.keyboard.press('ArrowLeft');
+  await expect(cell(ed, 1, 1)).toBeFocused();
+});
+
+test('Enter on the last row adds a row, and Escape undoes the edit in a cell', async ({ page }) => {
+  const ed = editor(page);
+  await tab(ed, 'Edit as table').click();
+  await cell(ed, 0, 1).fill('Month');
+  await cell(ed, 0, 2).fill('Revenue');
+  await cell(ed, 1, 1).fill('Jan');
+  await cell(ed, 1, 2).fill('$100');
+  await cell(ed, 2, 1).fill('Feb');
+  await cell(ed, 2, 2).fill('$150');
+  await cell(ed, 3, 1).fill('Mar');
+  await cell(ed, 3, 2).fill('$175');
+  const before = await savedValue(ed);
+
+  await cell(ed, 3, 2).click();
+  await page.keyboard.press('Enter');
+  await expect(cell(ed, 4, 2)).toBeFocused();
+  await page.keyboard.type('$200');
+  await expect(ed.getByRole('status').first()).toHaveText('4 rows · 2 columns');
+
+  await cell(ed, 2, 2).click();
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.type('$999');
+  expect(await savedValue(ed)).toContain('999');
+  await page.keyboard.press('Escape');
+  await expect(cell(ed, 2, 2)).toHaveValue('$150');
+  expect(await savedValue(ed)).not.toContain('999');
+  expect(JSON.parse(await savedValue(ed)).series[0].values).toEqual([...JSON.parse(before).series[0].values, 200]);
+});
+
 test('pasting several cells into the table fills the grid', async ({ page }) => {
   const ed = editor(page);
   await tab(ed, 'Edit as table').click();
@@ -96,6 +176,29 @@ test('pasting several cells into the table fills the grid', async ({ page }) => 
   await expect(cell(ed, 4, 3)).toHaveValue('8');
   await expect(ed.getByRole('status').first()).toHaveText('4 rows · 3 columns');
   expect(await datasetLabels(ed)).toEqual(['Sales', 'Costs']);
+});
+
+test('Enter that confirms Japanese or Chinese input stays in the cell', async ({ page }) => {
+  const ed = editor(page);
+  await tab(ed, 'Edit as table').click();
+  await cell(ed, 1, 1).focus();
+  await cell(ed, 1, 1).dispatchEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true, cancelable: true });
+  await expect(cell(ed, 1, 1)).toBeFocused();
+});
+
+test('the cell pasted into shows its pasted value, so typing after a paste keeps the block', async ({ page }) => {
+  const ed = editor(page);
+  await tab(ed, 'Edit as table').click();
+  await page.evaluate(() => navigator.clipboard.writeText('Month\tSales\nJan\t5'));
+  await cell(ed, 0, 1).focus();
+  await page.keyboard.press('ControlOrMeta+V');
+  await expect(cell(ed, 0, 1)).toBeFocused();
+  await expect(cell(ed, 0, 1)).toHaveValue('Month');
+  await page.keyboard.press('End');
+  await page.keyboard.type('s');
+  expect(await tableText(ed)).toContain('Months\tSales');
+  await page.keyboard.press('Escape');
+  await expect(cell(ed, 0, 1)).toHaveValue('Month');
 });
 
 test('the table and the paste box always show the same data', async ({ page }) => {
@@ -121,4 +224,22 @@ test('read-only mode lets editors view the table but not change it', async ({ pa
 
   await tab(ed, 'Import CSV').click();
   await expect(ed.getByLabel('Choose CSV file')).toBeDisabled();
+});
+
+test('the table keeps its pinned rows inside the editor, under page overlays', async ({ page }) => {
+  const ed = editor(page);
+  await tab(ed, 'Edit as table').click();
+  const isolation = await ed.locator('.cb-grid__scroller').evaluate((scroller) => getComputedStyle(scroller).isolation);
+  expect(isolation).toBe('isolate');
+  const covered = await page.evaluate(() => {
+    const overlay = Object.assign(document.createElement('div'), { id: 'test-overlay' });
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:1;background:rgba(0,0,0,.5)';
+    document.body.append(overlay);
+    const heading = document.querySelector('#editor-1 .cb-grid__column-heading');
+    const { left, top, width, height } = heading.getBoundingClientRect();
+    heading.scrollIntoView();
+    const box = heading.getBoundingClientRect();
+    return document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)?.id === 'test-overlay' && width > 0 && height > 0 && left >= 0 && top >= 0;
+  });
+  expect(covered).toBe(true);
 });

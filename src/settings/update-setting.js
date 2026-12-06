@@ -1,6 +1,14 @@
 import { applyChartType, showsRightAxisFor } from './chart-type.js';
+import { LABEL_POSITIONS } from './chart-value.js';
 import { toHexColor } from './colors.js';
 import { TEXT_FIELDS } from './default-settings.js';
+
+const LABELS_OFF = 'off';
+
+const labelsChange = (value) => {
+  if (value === LABELS_OFF) return { showValues: false };
+  return Object.values(LABEL_POSITIONS).includes(value) ? { showValues: true, labelPosition: value } : {};
+};
 
 const updateOneSeries = (settings, columnName, changes) => ({
   ...settings,
@@ -17,7 +25,7 @@ const SETTING_UPDATES = Object.freeze({
   }),
   seriesDisplay: (settings, value, { column }) => updateOneSeries(settings, column, { display: value }),
   seriesColor: (settings, value, { column }) => updateOneSeries(settings, column, { color: toHexColor(value) }),
-  seriesShowValues: (settings, value, { column }) => updateOneSeries(settings, column, { showValues: value === true }),
+  seriesLabels: (settings, value, { column }) => updateOneSeries(settings, column, labelsChange(value)),
   ...Object.fromEntries(TEXT_FIELDS.map((field) => [field, (settings, value) => ({ ...settings, text: { ...settings.text, [field]: value } })])),
 });
 

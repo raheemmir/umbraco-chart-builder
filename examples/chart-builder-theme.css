@@ -1,7 +1,10 @@
 .chart-builder {
   --chart-font-family: "Inter", system-ui, sans-serif;
-  --chart-text-color: #0f172a;
-  --chart-axis-color: #5b6478;
-  --chart-grid-color: #e9edf3;
+  --chart-font-size: 12px;
+  --chart-text-color: #0a0a0a;
+  --chart-axis-color: #404040;
+  --chart-grid-color: #e5e5e5;
+  --chart-tooltip-background: rgba(0, 0, 0, 0.9);
+  --chart-tooltip-text-color: #ffffff;
   --chart-height: 360px;
 }

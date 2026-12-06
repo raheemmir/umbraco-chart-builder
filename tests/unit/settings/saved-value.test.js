@@ -8,9 +8,9 @@ const settings = {
   ...createDefaultSettings(),
   pastedText: PASTED,
   series: [
-    { column: 'Sales', display: 'bar', color: '#00c85a', showValues: false },
-    { column: 'Share', display: 'line', color: '', showValues: true },
-    { column: 'Note', display: 'off', color: '', showValues: false },
+    { column: 'Sales', display: 'bar', color: '#00c85a', showValues: false, labelPosition: null },
+    { column: 'Share', display: 'line', color: '', showValues: true, labelPosition: 'below' },
+    { column: 'Note', display: 'off', color: '', showValues: false, labelPosition: null },
   ],
   stackBars: true,
   showRightAxis: false,
@@ -25,8 +25,8 @@ const VALUE = {
   labelColumn: 'Month',
   labels: ['Jan', 'Feb'],
   series: [
-    { name: 'Sales', type: 'bar', color: '#00c85a', unit: '$', decimals: 0, showValues: false, values: [1200, null] },
-    { name: 'Share', type: 'line', color: '#0b1f3a', unit: '%', decimals: 1, showValues: true, values: [40, 31.5] },
+    { name: 'Sales', type: 'bar', color: '#00c85a', unit: '$', decimals: 0, showValues: false, labelPosition: null, values: [1200, null] },
+    { name: 'Share', type: 'line', color: '#0b1f3a', unit: '%', decimals: 1, showValues: true, labelPosition: 'below', values: [40, 31.5] },
   ],
   stacked: true,
   axes: { left: { title: 'L', visible: true }, right: { title: 'R', visible: false } },
@@ -51,8 +51,8 @@ describe('readSavedValue', () => {
     const { settings: read, notices } = readSavedValue(JSON.stringify(VALUE));
     expect(read.pastedText).toBe('Month\tSales\tShare\nJan\t$1,200\t40.0%\nFeb\t\t31.5%');
     expect(read.series).toEqual([
-      { column: 'Sales', display: 'bar', color: '#00c85a', showValues: false },
-      { column: 'Share', display: 'line', color: '#0b1f3a', showValues: true },
+      { column: 'Sales', display: 'bar', color: '#00c85a', showValues: false, labelPosition: null },
+      { column: 'Share', display: 'line', color: '#0b1f3a', showValues: true, labelPosition: 'below' },
     ]);
     expect(read.stackBars).toBe(true);
     expect(read.showRightAxis).toBe(false);
@@ -88,13 +88,13 @@ describe('readChartValue', () => {
   it('cleans up malformed fields instead of failing', () => {
     const { chart, notices } = readChartValue(JSON.stringify({
       version: 99, title: 5, labels: ['a', 2, null], stacked: 'yes', axes: 'x',
-      series: [{ name: 'A', type: 'pie', color: 'red', unit: 1, values: [1, '2', null, Infinity] }, null, { type: 'bar' }],
+      series: [{ name: 'A', type: 'pie', color: 'red', unit: 1, labelPosition: 'middle', values: [1, '2', null, Infinity] }, null, { type: 'bar' }],
     }), { palette: ['#123456'] });
     expect(chart.title).toBe('');
     expect(chart.labels).toEqual(['a', '2', '']);
     expect(chart.stacked).toBe(false);
     expect(chart.axes).toEqual({ left: { title: '', visible: true }, right: { title: '', visible: true } });
-    expect(chart.series).toEqual([{ name: 'A', type: 'bar', color: '#123456', unit: '', decimals: null, showValues: false, values: [1, null, null, null] }]);
+    expect(chart.series).toEqual([{ name: 'A', type: 'bar', color: '#123456', unit: '', decimals: null, showValues: false, labelPosition: null, values: [1, null, null, null] }]);
     expect(notices[0].text).toMatch(/newer version/);
   });
 });

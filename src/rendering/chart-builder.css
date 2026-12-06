@@ -3,7 +3,7 @@
   gap: 1rem;
   min-width: 0;
   margin: 0;
-  color: var(--chart-text-color, #1e293b);
+  color: var(--chart-text-color, #171717);
   font-family: var(--chart-font-family, inherit);
   line-height: 1.5;
 }
@@ -24,7 +24,7 @@
 :where(.chart-builder__description) {
   margin: 0;
   max-width: 65ch;
-  color: var(--chart-axis-color, #64748b);
+  color: var(--chart-axis-color, #525252);
 }
 
 :where(.chart-builder__chart) {
@@ -36,16 +36,16 @@
 :where(.chart-builder__empty) {
   margin: 0;
   padding: 2.5rem 1rem;
-  border: 1px dashed var(--chart-grid-color, #e8ecf2);
+  border: 1px dashed var(--chart-grid-color, rgba(0, 0, 0, 0.1));
   border-radius: 8px;
-  color: var(--chart-axis-color, #64748b);
+  color: var(--chart-axis-color, #525252);
   font-size: 0.875em;
   text-align: center;
 }
 
 :where(.chart-builder__source) {
   margin: 0;
-  color: var(--chart-axis-color, #64748b);
+  color: var(--chart-axis-color, #525252);
   font-size: 0.8125em;
 }
 

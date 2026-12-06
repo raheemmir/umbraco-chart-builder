@@ -14,13 +14,20 @@ import { DATA_SOURCES, renderDataPanel, sameTextIgnoringLineEndings } from './da
 import { readEditorConfig } from './editor-config.js';
 import { createEditorView } from './editor-view.js';
 import { applyReadonly, committingEventFor, controlValue } from './form-controls.js';
-import { focusCell } from './table-editor.js';
-import { addColumn, addRow, gridFromTabSeparated, pasteBlock, removeColumn, removeRow, setCell } from './table-grid.js';
+import { highlightChange } from './highlight.js';
+import {
+  closeMenu, closeMenuOnConfirm, closeMenuOnEscape, closeMenusOutside, isInMenuOptions, MENU_SETTINGS,
+} from './menus.js';
+import { caretPosition, focusCell } from './table-editor.js';
+import {
+  addColumn, addRow, cellAfterMove, gridFromTabSeparated, moveForKey, pasteBlock, removeColumn, removeRow, setCell,
+} from './table-grid.js';
 import './chart-preview.js';
 
 const ELEMENT_NAME = 'chart-builder-editor';
-const LISTENED_EVENTS = Object.freeze(['input', 'change', 'click', 'paste', 'dragover', 'dragleave', 'drop']);
+const LISTENED_EVENTS = Object.freeze(['input', 'change', 'click', 'paste', 'dragover', 'dragleave', 'drop', 'keydown', 'focusin', 'pointerdown']);
 const DRAG_OVER_CLASS = 'cb-dropzone--active';
+const PASTE_INPUT_TYPES = Object.freeze(new Set(['insertFromPaste', 'insertFromDrop']));
 
 const pastesSeveralCells = (text) => text.includes('\t') || text.includes('\n');
 
@@ -35,6 +42,9 @@ class ChartBuilderEditor extends HTMLElement {
   #isReadonly = false;
   #dataSource = DATA_SOURCES.paste;
   #tableGrid = null;
+  #cellValueOnFocus = '';
+  #highlightsDataChange = false;
+  #choosingWithPointer = false;
   #csvImportMessage = '';
   #view = null;
   #listeners = null;
@@ -82,6 +92,7 @@ class ChartBuilderEditor extends HTMLElement {
     for (const eventType of LISTENED_EVENTS) {
       this.#view.root.addEventListener(eventType, (event) => this.#onEvent(event), { signal: this.#listeners.signal });
     }
+    this.ownerDocument.addEventListener('pointerdown', (event) => closeMenusOutside(this.#view.root, event), { signal: this.#listeners.signal });
     this.#render();
   }
 
@@ -91,6 +102,9 @@ class ChartBuilderEditor extends HTMLElement {
   }
 
   #onEvent(event) {
+    if (event.type === 'pointerdown') this.#choosingWithPointer = isInMenuOptions(event.target);
+    if (event.type === 'keydown') this.#choosingWithPointer = false;
+    if (event.type === 'keydown' && (closeMenuOnEscape(event) || closeMenuOnConfirm(event))) return;
     if (event.type === 'input' || event.type === 'change') event.stopPropagation();
     const actionElement = event.target.closest?.('[data-action]');
     if (actionElement) this.#onAction(event, actionElement);
@@ -100,12 +114,14 @@ class ChartBuilderEditor extends HTMLElement {
   #onAction(event, element) {
     const { action } = element.dataset;
     if (action === 'choose-data-source' && event.type === 'click') this.#chooseDataSource(element.dataset.dataSource);
+    if (action === 'edit-cell' && event.type === 'focusin') this.#cellValueOnFocus = element.value;
+    if (action === 'edit-cell' && event.type === 'keydown') this.#onCellKey(event, element);
     if (this.#isReadonly) return;
 
     const rowIndex = Number(element.dataset.row);
     const columnIndex = Number(element.dataset.column);
     if (action === 'edit-cell' && event.type === 'input') this.#editTable((grid) => setCell(grid, rowIndex, columnIndex, element.value));
-    if (action === 'edit-cell' && event.type === 'paste') this.#pasteIntoTable(event, rowIndex, columnIndex);
+    if (action === 'edit-cell' && event.type === 'paste') this.#pasteIntoTable(event, element, rowIndex, columnIndex);
     if (action === 'add-row' && event.type === 'click') this.#addRowAndFocusIt();
     if (action === 'add-column' && event.type === 'click') this.#editTable(addColumn);
     if (action === 'remove-row' && event.type === 'click') this.#editTable((grid) => removeRow(grid, rowIndex));
@@ -119,8 +135,10 @@ class ChartBuilderEditor extends HTMLElement {
     const setting = control.dataset?.setting;
     if (!setting || this.#isReadonly || event.type !== committingEventFor(control)) return;
     const nextSettings = this.#settingsAfterChange(setting, controlValue(control), control.dataset.column);
-    if (setting === 'seriesColor' && control.type === 'radio') control.closest('details')?.removeAttribute('open');
-    if (nextSettings) this.#commit(nextSettings);
+    if (MENU_SETTINGS.has(setting) && control.type === 'radio' && this.#choosingWithPointer) closeMenu(control.closest('details'), { focusSummary: true });
+    if (!nextSettings) return;
+    if (setting === 'pastedText' && PASTE_INPUT_TYPES.has(event.inputType)) this.#highlightsDataChange = true;
+    this.#commit(nextSettings);
   }
 
   #settingsAfterChange(setting, value, column) {
@@ -169,11 +187,41 @@ class ChartBuilderEditor extends HTMLElement {
     focusCell(this.#view.parts.tablePanel, this.#tableGrid.length - 1, 0);
   }
 
-  #pasteIntoTable(event, rowIndex, columnIndex) {
+  #onCellKey(event, input) {
+    if (event.isComposing) return;
+    const position = { row: Number(input.dataset.row), column: Number(input.dataset.column) };
+    if (event.key === 'Escape') {
+      this.#revertCell(event, input, position);
+      return;
+    }
+    const move = moveForKey(event, caretPosition(input));
+    if (!move) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const target = cellAfterMove(this.#currentTableGrid(), position, move);
+    if (!target || (target.addsRow && this.#isReadonly)) return;
+    if (target.addsRow) this.#editTable(addRow);
+    focusCell(this.#view.parts.tablePanel, target.row, target.column, { selectText: true });
+  }
+
+  #revertCell(event, input, { row, column }) {
+    if (this.#isReadonly || input.value === this.#cellValueOnFocus) return;
+    event.preventDefault();
+    event.stopPropagation();
+    input.value = this.#cellValueOnFocus;
+    this.#editTable((grid) => setCell(grid, row, column, this.#cellValueOnFocus));
+    input.select();
+  }
+
+  #pasteIntoTable(event, input, rowIndex, columnIndex) {
     const pasted = event.clipboardData?.getData('text/plain') ?? '';
     if (!pastesSeveralCells(pasted)) return;
     event.preventDefault();
+    this.#highlightsDataChange = true;
     this.#editTable((grid) => pasteBlock(grid, rowIndex, columnIndex, splitIntoGrid(pasted).grid));
+    const pastedValue = this.#tableGrid[rowIndex]?.[columnIndex] ?? '';
+    input.value = pastedValue;
+    this.#cellValueOnFocus = pastedValue;
   }
 
   async #importCsv(file, fileInput) {
@@ -188,6 +236,7 @@ class ChartBuilderEditor extends HTMLElement {
     }
     const nextSettings = this.#withNewPastedData(text);
     this.#notices = notices;
+    this.#highlightsDataChange = true;
     this.#commit(nextSettings);
   }
 
@@ -236,6 +285,11 @@ class ChartBuilderEditor extends HTMLElement {
       allowCustomColors,
     });
     applyReadonly(view.root, this.#isReadonly);
+    if (this.#highlightsDataChange) {
+      this.#highlightsDataChange = false;
+      highlightChange(view.parts.rowAndColumnCount);
+      highlightChange(view.parts.previewPanel);
+    }
   }
 }
 

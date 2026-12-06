@@ -17,4 +17,5 @@ export const defaultSeriesFor = (column) => ({
   display: isChartable(column) ? 'bar' : 'off',
   color: '',
   showValues: false,
+  labelPosition: null,
 });

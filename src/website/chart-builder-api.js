@@ -1,6 +1,6 @@
 import { buildChartOptions } from '../chart/chart-options.js';
 import { createChartCanvas } from '../chart/chart-canvas.js';
-import { DEFAULT_CHART_THEME, readChartTheme } from '../chart/chart-theme.js';
+import { DEFAULT_CHART_THEME, isSameChartTheme, readChartTheme } from '../chart/chart-theme.js';
 import { readChartValue } from '../settings/chart-value.js';
 import { createDataTable, FIGURE_CLASSES } from '../rendering/chart-figure.js';
 import { toRenderModel } from '../rendering/render-model.js';
@@ -30,6 +30,14 @@ export function toChartJsConfig(savedValue, element) {
 export function createChartBuilder({ ChartClass }) {
   const canvasApi = createChartCanvas(ChartClass);
   const beforeRenderHooks = [];
+  const drawnThemes = new WeakMap();
+  const resizeObserver = new ResizeObserver((entries) => entries.forEach(({ target }) => redrawIfThemeChanged(target.closest(CHART_SELECTOR))));
+
+  function redrawIfThemeChanged(figureElement) {
+    if (!figureElement || !drawnThemes.has(figureElement)) return;
+    if (isSameChartTheme(readChartTheme(figureElement), drawnThemes.get(figureElement))) return;
+    render(figureElement);
+  }
 
   function applyHooks(config, context) {
     return beforeRenderHooks.reduce((current, hook) => hook(current, context) ?? current, config);
@@ -48,8 +56,11 @@ export function createChartBuilder({ ChartClass }) {
       return null;
     }
 
+    const theme = readChartTheme(figureElement);
+    drawnThemes.set(figureElement, theme);
+    resizeObserver.observe(canvas.parentElement);
     const context = { element: figureElement, value: readValue(savedValue) };
-    const detail = { ...context, config: applyHooks(buildChartOptions(model.chart, readChartTheme(figureElement)), context) };
+    const detail = { ...context, config: applyHooks(buildChartOptions(model.chart, theme), context) };
     const shouldDraw = figureElement.dispatchEvent(new CustomEvent(BEFORE_RENDER_EVENT, { bubbles: true, cancelable: true, detail }));
     if (!shouldDraw) {
       canvasApi.removeChart(canvas);

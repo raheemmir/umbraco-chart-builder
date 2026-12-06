@@ -3,7 +3,7 @@ import { parseSpreadsheet } from '../../../src/parsing/parse-spreadsheet.js';
 import { carrySeriesToNewData, matchSeriesToColumns } from '../../../src/settings/series-settings.js';
 
 const columnsOf = (pastedText) => parseSpreadsheet(pastedText).columns;
-const series = (column, display = 'bar', color = '') => ({ column, display, color, showValues: false });
+const series = (column, display = 'bar', color = '') => ({ column, display, color, showValues: false, labelPosition: null });
 
 describe('matchSeriesToColumns (opening a saved value)', () => {
   it('keeps saved series, adds defaults for new columns and drops columns that are gone', () => {

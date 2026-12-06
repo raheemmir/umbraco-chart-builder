@@ -1,5 +1,4 @@
 export const CHART_STYLE = Object.freeze({
-  fontSize: 12,
   bars: Object.freeze({
     cornerRadius: 4,
     maxThickness: 64,
@@ -19,22 +18,24 @@ export const CHART_STYLE = Object.freeze({
     tickPadding: 8,
     compactTicksFrom: 10_000,
     lineOnlyAxisPadding: '10%',
+    categoryTickPadding: 3,
   }),
   valueLabels: Object.freeze({
     offset: 6,
-    headroom: 22,
+    spaceAboveText: 4,
     fontWeight: '600',
     hideAboveCategoryCount: 24,
+    insidePadding: 4,
+    insideText: Object.freeze({ light: '#ffffff', dark: '#000000' }),
+  }),
+  layout: Object.freeze({
+    topPadding: 4,
   }),
   legend: Object.freeze({
     markerSize: 8,
     itemSpacing: 16,
-    gapBelow: 12,
   }),
   tooltip: Object.freeze({
-    background: 'rgba(15, 23, 42, 0.92)',
-    titleColor: '#fff',
-    bodyColor: '#e2e8f0',
     padding: 10,
     cornerRadius: 8,
   }),

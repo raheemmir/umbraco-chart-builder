@@ -1,5 +1,5 @@
 export const DEFAULT_PALETTE = Object.freeze([
-  '#3b6fe0', '#f2a33a', '#2fb18f', '#e3555a', '#8b6fd6', '#3fb3d8', '#e17cb0', '#9aa63b', '#7d8597', '#c9733a',
+  '#3b6fe0', '#d08406', '#1fa786', '#e3555a', '#8b6fd6', '#26a1c6', '#d874a8', '#909c2f', '#7d8597', '#c9733a',
 ]);
 
 const HEX_DIGITS = '0123456789abcdef';

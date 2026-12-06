@@ -1,10 +1,12 @@
-import { readChartValue } from '../settings/chart-value.js';
+import { readChartValue, resolveLabelPosition } from '../settings/chart-value.js';
 
 const NO_CHART_REASONS = Object.freeze({
   noRows: 'Add a header row and at least one data row to see a chart.',
   noNumbers: 'No numeric columns were found, so there is nothing to chart.',
   allOff: 'All series are off. Show at least one series as bars or a line.',
 });
+
+const MINIMUM_BARS_TO_STACK = 2;
 
 export const chooseAxis = (unit, firstShownUnit) => (unit === firstShownUnit ? 'left' : 'right');
 
@@ -21,17 +23,19 @@ export function describeChart(chart) {
   const withAxes = shown.map((s) => ({ ...s, axis: chooseAxis(s.unit, firstShownUnit) }));
   const seriesOnAxis = (side) => withAxes.filter((s) => s.axis === side);
   const rightSeries = seriesOnAxis('right');
+  const canStackBars = shown.filter((s) => s.type === 'bar').length >= MINIMUM_BARS_TO_STACK;
 
   return {
     labelColumn: chart.labelColumn,
     categories: chart.labels,
-    stackBars: chart.stacked,
+    canStackBars,
+    stackBars: canStackBars && chart.stacked,
     axes: {
       left: { title: chart.axes.left.title, unit: sharedUnit(seriesOnAxis('left')), visible: chart.axes.left.visible },
       right: rightSeries.length > 0 ? { title: chart.axes.right.title, unit: sharedUnit(rightSeries), visible: chart.axes.right.visible } : null,
     },
-    series: withAxes.map(({ name, type, axis, unit, decimals, showValues, values, color }) => ({
-      name, display: type, axis, unit, decimals, showValues, values, color,
+    series: withAxes.map(({ name, type, axis, unit, decimals, showValues, labelPosition, values, color }) => ({
+      name, display: type, axis, unit, decimals, showValues, labelPosition: resolveLabelPosition(type, labelPosition), values, color,
     })),
   };
 }
