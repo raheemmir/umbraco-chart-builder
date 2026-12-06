@@ -24,7 +24,6 @@ Saved charts use format version 1 (`"version": 1` in the JSON). Updating the pac
 * Buttons, chart type and display options, series rows, colour swatches and the Data tabs react to hover and press. After a paste or a CSV import, the row count and the Preview panel briefly light up. In a narrow editor the three Data tabs share one row instead of wrapping, and they stay square even when the page styles buttons.
 * The panels are numbered 1 Data, 2 Chart, 3 Preview, the order editors work in.
 * Fixed: after pasting several cells into a table cell, that cell showed its old text until you left it, and typing there overwrote the pasted value.
-* Fixed: Enter that confirms Japanese or Chinese input no longer moves to the next cell.
 * Fixed: with Umbraco's "Discard changes" prompt open, the table's pinned header rows drew over the dimmed backdrop.
 * Fixed: when no column can be charted, the empty Series list no longer shows as a thin box.
 * Fixed: a label under a negative bar, or a line label set *Below*, near the bottom of the chart ran into the x-axis labels. The chart now leaves room for it.
