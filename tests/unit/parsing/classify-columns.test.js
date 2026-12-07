@@ -33,11 +33,16 @@ describe('parseSpreadsheet column detection', () => {
     expect(noticeTexts(parseSpreadsheet('A\tB\nx\t$5\ny\t10%'))[0]).toMatch(/mixes units/);
   });
 
-  it('refuses to chart decimal-comma and mixed-format columns', () => {
-    const european = parseSpreadsheet('A\tB\nx\t12,5\ny\t3,25');
-    expect(european.columns[1]).toMatchObject({ kind: 'unsupported', values: [null, null] });
-    expect(noticeTexts(european)[0]).toMatch(/decimal comma/);
-    expect(noticeTexts(parseSpreadsheet('A\tB\nx\t12.5\ny\t3,25'))[0]).toMatch(/incompatible/);
+  it('explains a column of numbers written in an unsupported format', () => {
+    const spreadsheet = parseSpreadsheet('A\tB\nx\t12,5\ny\t3,25');
+    expect(spreadsheet.columns[1]).toMatchObject({ kind: 'text', values: [null, null] });
+    expect(noticeTexts(spreadsheet)).toEqual([
+      '“B” has numbers that couldn\'t be read (“12,5”: commas must separate groups of three digits, “3,25”: commas must separate groups of three digits). Write numbers like 1,234.56. This column can\'t be charted.',
+    ]);
+  });
+
+  it('says nothing about a column of ordinary text', () => {
+    expect(noticeTexts(parseSpreadsheet('A\tNotes\nx\tlate\ny\tok\nz\t1,23'))).toEqual([]);
   });
 
   it('quotes at most three examples in a warning', () => {
@@ -48,10 +53,9 @@ describe('parseSpreadsheet column detection', () => {
 
 describe('decideColumnKind', () => {
   it.each([
-    [{ number: 0, text: 0, 'decimal-comma': 0 }, 'empty'],
-    [{ number: 3, text: 1, 'decimal-comma': 0 }, 'numeric'],
-    [{ number: 1, text: 2, 'decimal-comma': 0 }, 'text'],
-    [{ number: 0, text: 0, 'decimal-comma': 2 }, 'unsupported'],
+    [{ number: 0, text: 0 }, 'empty'],
+    [{ number: 3, text: 1 }, 'numeric'],
+    [{ number: 1, text: 2 }, 'text'],
   ])('decides %j is %s', (counts, kind) => {
     expect(decideColumnKind(counts)).toBe(kind);
   });

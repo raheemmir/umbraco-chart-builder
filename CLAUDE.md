@@ -29,7 +29,7 @@ Folders are named after what the backoffice shows:
 - No module-level mutable state. Instances keep their own state.
 - Settings updates are pure functions (`updateSetting`) that return new objects.
 - Never use `innerHTML` with spreadsheet content. Only `editor-markup.js` (static) goes through a template.
-- Missing or invalid numbers become `null`, never 0. Decimal commas and other formats are rejected with a reason, not guessed. Avoid regexes in parsing: use the tokenizer and the helpers in `text.js`.
+- Missing or invalid numbers become `null`, never 0. Only English Canada/US formats are read: anything else (decimal commas, other currencies) is rejected with a reason, never guessed, and there is no special handling for other locales. Avoid regexes in parsing: use the tokenizer and the helpers in `text.js`.
 - Parser changes must keep the property tests (`parse-number.properties.test.js`, `write-cell.test.js`) passing. Add golden cases for any new clipboard source.
 - Inner control events must not leave `<chart-builder-editor>`. Umbraco 17 rejects `change` events whose `composedPath()[0]` isn't the property editor element.
 - Styling goes through `--chart-*` custom properties (`--chart-font-family`, `--chart-text-color`, `--chart-axis-color`, `--chart-grid-color`, `--chart-font-size`, `--chart-tooltip-background`, `--chart-tooltip-text-color`, `--chart-height`). `readChartTheme` reads them at draw time and the website redraws a chart when they change on resize and `.chart-builder*` classes. Colours of the data never come from CSS. Built-in CSS uses `:where()` so projects can override it.

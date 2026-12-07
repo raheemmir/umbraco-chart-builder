@@ -40,7 +40,7 @@ describe('parseNumber never fails in a dangerous way', () => {
   it('always returns a known result and never throws, whatever the text', () => {
     fc.assert(fc.property(fc.string({ unit: 'grapheme', maxLength: 30 }), (text) => {
       const parsed = parseNumber(text);
-      expect(['number', 'missing', 'text', 'decimal-comma']).toContain(parsed.kind);
+      expect(['number', 'missing', 'text']).toContain(parsed.kind);
       if (parsed.kind !== 'number') expect(parsed.value).toBeNull();
       if (parsed.kind === 'number') expect(Number.isFinite(parsed.value)).toBe(true);
     }), { numRuns: RUNS * 5 });

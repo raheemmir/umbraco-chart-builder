@@ -178,14 +178,6 @@ test('pasting several cells into the table fills the grid', async ({ page }) => 
   expect(await datasetLabels(ed)).toEqual(['Sales', 'Costs']);
 });
 
-test('Enter that confirms Japanese or Chinese input stays in the cell', async ({ page }) => {
-  const ed = editor(page);
-  await tab(ed, 'Edit as table').click();
-  await cell(ed, 1, 1).focus();
-  await cell(ed, 1, 1).dispatchEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true, cancelable: true });
-  await expect(cell(ed, 1, 1)).toBeFocused();
-});
-
 test('the cell pasted into shows its pasted value, so typing after a paste keeps the block', async ({ page }) => {
   const ed = editor(page);
   await tab(ed, 'Edit as table').click();

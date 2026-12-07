@@ -65,7 +65,7 @@ The editor has three panels:
 
 * **Data:** three ways to provide the table. All three produce the same tab-separated text, so nothing downstream cares which was used.
   * **Paste from Excel:** copy cells in Excel and paste them into the text box.
-  * **Import CSV:** choose a `.csv` file or drop it on the panel. Quoted cells (`"$1,200"`, `"East, coastal"`) and the byte-order mark Excel adds are handled. Files up to 5 MB.
+  * **Import CSV:** choose a `.csv` file or drop it on the panel. Cells are separated by commas; quoted cells (`"$1,200"`, `"East, coastal"`) and the byte-order mark Excel adds are handled. Files up to 5 MB.
   * **Edit as table:** type into a grid with a header row, add or remove rows and columns, or paste several cells from Excel into any cell to fill the grid from there. The keys work as in Excel: arrow keys move between cells (left and right once the caret reaches the end of the text), Enter moves down and adds a row at the bottom, Shift+Enter moves up, Tab moves right, and Escape undoes the change to the current cell. Data with more than 200 rows is shown but not editable here; edit it in Excel and paste it again.
 
   The badge shows the detected rows and columns, and warnings explain anything that can't be charted. The first row is the header and the first column holds the labels along the x-axis.
@@ -319,14 +319,14 @@ Numbers. `parse-number.js` splits each cell into tokens (digits, comma, decimal 
 
 ```
 cell   = [currency | sign]… ["("] [currency | sign]…
-         amount [exponent] ["%" | currency] ["-"] [")"]
+         amount [exponent] ["%" | currency] [")"]
 amount = digits ("," three-digits)… ["." digits]  |  "." digits
 ```
 
 * Thousands separators must be commas between groups of exactly three digits (`1,234,567.89`).
 * Currency can be `$`, `C$`, `CA$`, `US$`, `CAD` or `USD`, before or after the amount.
 * Percentages: `12.5%` is charted as 12.5.
-* Negatives: `-5`, `−5`, `(1,234)`, `$(2,100.00)`, `-$5`, `$-5` and `5-`.
+* Negatives: `-5`, `(1,234)`, `$(2,100.00)`, `-$5` and `$-5`.
 * Scientific notation as Excel shows it (`1.5E+03`) is accepted.
 * Missing values are gaps, never zero: empty cells, `N/A`, `#N/A`, `-`, `—`, `null`, `NaN`, `..` and Excel errors (`#DIV/0!` …).
 * Excel's accounting zero (`$ -`) is read as **0**. A bare `-` stays a gap, because it may be a typed placeholder.
@@ -334,8 +334,8 @@ amount = digits ("," three-digits)… ["." digits]  |  "." digits
 
 **Rejected, with a reason (never guessed)**
 
-* Decimal commas (`12,5`, `1.234,56`). The column isn't charted, and the editor asks for a dot as the decimal separator.
-* Other currencies (`€`, `£`), unit words (`kg`), spaces inside numbers (`1 234`), misplaced commas, several decimal points, conflicting signs or units, and unbalanced parentheses.
+* Any other number format: decimal commas (`12,5`), other currencies (`€`, `£`), unit words (`kg`), spaces inside numbers (`1 234`), misplaced commas, several decimal points, conflicting signs or units, and unbalanced parentheses.
+* A column whose numbers can't be read isn't charted, and the editor says which cells to fix and to write numbers like `1,234.56`.
 
 **How the parser is tested**
 

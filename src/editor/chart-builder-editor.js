@@ -188,7 +188,6 @@ class ChartBuilderEditor extends HTMLElement {
   }
 
   #onCellKey(event, input) {
-    if (event.isComposing) return;
     const position = { row: Number(input.dataset.row), column: Number(input.dataset.column) };
     if (event.key === 'Escape') {
       this.#revertCell(event, input, position);

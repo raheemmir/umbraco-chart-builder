@@ -21,7 +21,7 @@ function writeMagnitude(magnitude, decimals) {
 
 export function writeNumberCell(value, unit = '', decimals = 0) {
   if (value === null || value === undefined || !Number.isFinite(value)) return '';
-  const sign = value < 0 ? NUMBER_FORMAT.minusSigns[0] : '';
+  const sign = value < 0 ? NUMBER_FORMAT.minusSign : '';
   const magnitude = writeMagnitude(Math.abs(value), decimals);
   if (unit === NUMBER_FORMAT.percentSign) return `${sign}${magnitude}${unit}`;
   if (NUMBER_FORMAT.currencySymbols.includes(unit)) return `${sign}${unit}${magnitude}`;

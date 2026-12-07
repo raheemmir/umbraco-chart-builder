@@ -225,10 +225,10 @@ test('handles invalid and awkward data gracefully', async ({ page }) => {
   await expect(ed.locator('.cb-message')).toContainText(['Only a header row']);
 
   await input.fill('Name\tPrice\nA\t12,5\nB\t3,75');
-  await expect(ed.locator('.cb-message')).toContainText(['decimal comma']);
+  await expect(ed.locator('.cb-message')).toContainText(["couldn't be read"]);
   await expect(ed.locator('canvas')).toBeHidden();
   await expect(ed.locator('.chart-builder__empty')).toHaveText(/No numeric columns/);
-  await expect(ed.locator('.cb-series__note')).toHaveText('Unsupported number format');
+  await expect(ed.locator('.cb-series__note')).toHaveText('Not numeric');
 
   await input.fill('<img src=x onerror="window.hacked=2">\tScore\n<img src=x onerror="window.hacked=1">\t5\n\t\n\n');
   await expect(ed.locator('.cb-series__name')).toHaveText(['Score']);

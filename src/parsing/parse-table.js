@@ -77,7 +77,7 @@ function tableNotices(headerCells, headers, rows) {
   }
   if (rows.length === 0) notices.push(warning('Only a header row was found. Add at least one row of data below the headers.'));
 
-  const looksCommaSeparated = headers.length === 1 && [',', ';'].some((separator) => headerCells[0].includes(separator));
+  const looksCommaSeparated = headers.length === 1 && headerCells[0].includes(',');
   if (looksCommaSeparated) notices.push(warning('Only one column was detected. Copy cells directly from Excel so that columns are separated by tabs.'));
   return notices;
 }

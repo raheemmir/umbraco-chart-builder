@@ -4,7 +4,7 @@ export const NUMBER_FORMAT = Object.freeze({
   digitsPerThousandsGroup: 3,
   percentSign: '%',
   plusSign: '+',
-  minusSigns: Object.freeze(['-', '−']),
+  minusSign: '-',
   openingParenthesis: '(',
   closingParenthesis: ')',
   currencySymbols: Object.freeze(['$', 'C$', 'CA$', 'US$']),

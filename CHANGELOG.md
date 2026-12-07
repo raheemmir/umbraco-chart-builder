@@ -23,6 +23,7 @@ Saved charts use format version 1 (`"version": 1` in the JSON). Updating the pac
 * The editor follows Umbraco 17's dark theme, including the preview chart and the block canvas preview. Its styles now use one small set of sizes, corner radii, shadows and colours, and controls react to hover more consistently. Animations are off when the operating system asks for reduced motion.
 * Buttons, chart type and display options, series rows, colour swatches and the Data tabs react to hover and press. After a paste or a CSV import, the row count and the Preview panel briefly light up. In a narrow editor the three Data tabs share one row instead of wrapping, and they stay square even when the page styles buttons.
 * The panels are numbered 1 Data, 2 Chart, 3 Preview, the order editors work in.
+* Only English Canada and US number formats are read, as documented. The special handling of decimal commas is gone: a column whose numbers can't be read now gets one plain warning that names the cells to fix. The typographic minus (`−5`) and a minus after the number (`5-`) are no longer read as negatives, and *Import CSV* always splits on commas.
 * Fixed: after pasting several cells into a table cell, that cell showed its old text until you left it, and typing there overwrote the pasted value.
 * Fixed: with Umbraco's "Discard changes" prompt open, the table's pinned header rows drew over the dimmed backdrop.
 * Fixed: when no column can be charted, the empty Series list no longer shows as a thin box.

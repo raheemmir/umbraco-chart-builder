@@ -4,7 +4,6 @@ import { isDigit, isLetter, isWhitespace } from './text.js';
 export const REJECTION_REASONS = Object.freeze({
   notANumber: 'not-a-number',
   unrecognisedText: 'unrecognised-text',
-  decimalComma: 'decimal-comma',
   misplacedComma: 'misplaced-comma',
   misplacedDecimalPoint: 'misplaced-decimal-point',
   tooManyDecimalPoints: 'too-many-decimal-points',
@@ -21,7 +20,7 @@ const SYMBOL_TOKENS = new Map([
   [NUMBER_FORMAT.plusSign, 'plus'],
   [NUMBER_FORMAT.openingParenthesis, 'open'],
   [NUMBER_FORMAT.closingParenthesis, 'close'],
-  ...NUMBER_FORMAT.minusSigns.map((sign) => [sign, 'minus']),
+  [NUMBER_FORMAT.minusSign, 'minus'],
   ...NUMBER_FORMAT.currencySymbols.filter((symbol) => symbol.length === 1).map((symbol) => [symbol, 'currency']),
 ]);
 
@@ -30,13 +29,7 @@ const LONE_DASHES = Object.freeze(['-', '–', '—']);
 
 const missingCell = () => ({ kind: 'missing', value: null, unit: '' });
 const numberCell = (value, unit, decimals = 0) => ({ kind: 'number', value, unit, decimals });
-const rejectedCell = (reason, detail = '') => ({
-  kind: reason === REJECTION_REASONS.decimalComma ? 'decimal-comma' : 'text',
-  value: null,
-  unit: '',
-  reason,
-  detail,
-});
+const rejectedCell = (reason, detail = '') => ({ kind: 'text', value: null, unit: '', reason, detail });
 
 export function isMissingValue(cellText) {
   const text = String(cellText ?? '').trim().toLowerCase();
@@ -135,7 +128,6 @@ function readCell(tokens) {
   const amountProblem = readAmount(reader, cell);
   if (amountProblem) return rejectedCell(amountProblem);
   readUnitAfterAmount(reader, cell);
-  readTrailingMinus(reader, cell);
 
   if (cell.inParentheses && !reader.take('close')) return rejectedCell(REJECTION_REASONS.unbalancedParentheses);
   if (!reader.isFinished()) return rejectedCell(leftoverReason(reader.next()), reader.next().text);
@@ -171,7 +163,7 @@ function readAmount(reader, cell) {
     const fraction = reader.take('digits');
     if (!fraction) return REJECTION_REASONS.misplacedDecimalPoint;
     cell.fractionDigits = fraction.text;
-    if (reader.nextIs('comma')) return REJECTION_REASONS.decimalComma;
+    if (reader.nextIs('comma')) return REJECTION_REASONS.misplacedComma;
     if (reader.nextIs('point')) return REJECTION_REASONS.tooManyDecimalPoints;
   }
   if (!firstDigits && !cell.fractionDigits) return REJECTION_REASONS.notANumber;
@@ -187,8 +179,6 @@ function readThousandsGroups(reader, cell, firstGroup) {
     groups.push(group.text);
   }
 
-  const looksLikeDecimalComma = groups.length === 1 && groups[0].length < groupSize && !reader.nextIs('point');
-  if (looksLikeDecimalComma) return REJECTION_REASONS.decimalComma;
   const groupedCorrectly = groups.length === 0 || (firstGroup.length <= groupSize && groups.every((group) => group.length === groupSize));
   if (!groupedCorrectly) return REJECTION_REASONS.misplacedComma;
 
@@ -210,10 +200,6 @@ function readUnitAfterAmount(reader, cell) {
   if (percent) cell.units.push(percent.text);
   const currency = reader.take('currency');
   if (currency) cell.units.push(currency.text);
-}
-
-function readTrailingMinus(reader, cell) {
-  if (reader.take('minus')) cell.signs.push('trailing-minus');
 }
 
 const decimalPlaces = (cell) => Math.max(0, cell.fractionDigits.length - Number(cell.exponent || 0));

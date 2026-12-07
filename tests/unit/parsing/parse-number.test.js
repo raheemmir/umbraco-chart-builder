@@ -4,7 +4,7 @@ import { isMissingValue, parseNumber, REJECTION_REASONS } from '../../../src/par
 describe('parseNumber reads numbers', () => {
   it.each([
     ['42', 42], ['-3.5', -3.5], ['.5', 0.5], ['1,234', 1234], ['1,234,567.89', 1234567.89],
-    ['+7', 7], ['0', 0], ['−3', -3], ['007', 7], ['1.5E+03', 1500], ['2.5e-2', 0.025],
+    ['+7', 7], ['0', 0], ['007', 7], ['1.5E+03', 1500], ['2.5e-2', 0.025],
   ])('%j → %j', (cell, value) => {
     expect(parseNumber(cell)).toMatchObject({ kind: 'number', value, unit: '' });
   });
@@ -19,7 +19,7 @@ describe('parseNumber reads numbers', () => {
   });
 
   it.each([
-    ['(1,234.50)', -1234.5, ''], ['($300)', -300, '$'], ['$(2,100)', -2100, '$'], ['$ (2,100.00)', -2100, '$'], ['(12%)', -12, '%'], ['500-', -500, ''],
+    ['(1,234.50)', -1234.5, ''], ['($300)', -300, '$'], ['$(2,100)', -2100, '$'], ['$ (2,100.00)', -2100, '$'], ['(12%)', -12, '%'],
   ])('reads the accounting negative %j as %j', (cell, value, unit) => {
     expect(parseNumber(cell)).toMatchObject({ kind: 'number', value, unit });
   });
@@ -42,10 +42,14 @@ describe('parseNumber explains what it rejects', () => {
     ['12abc', REJECTION_REASONS.unrecognisedText, 'abc'],
     ['5 kg', REJECTION_REASONS.unrecognisedText, 'kg'],
     ['€5', REJECTION_REASONS.unrecognisedText, '€'],
+    ['−3', REJECTION_REASONS.unrecognisedText, '−'],
+    ['500-', REJECTION_REASONS.unrecognisedText, '-'],
     ['1/2', REJECTION_REASONS.unrecognisedText, '/'],
     ['12,34,567', REJECTION_REASONS.misplacedComma, ''],
     ['1,2345', REJECTION_REASONS.misplacedComma, ''],
     ['1,', REJECTION_REASONS.misplacedComma, ''],
+    ['12,5', REJECTION_REASONS.misplacedComma, ''],
+    ['1.234,56', REJECTION_REASONS.misplacedComma, ''],
     ['5.', REJECTION_REASONS.misplacedDecimalPoint, ''],
     ['1.2.3', REJECTION_REASONS.tooManyDecimalPoints, ''],
     ['1 234', REJECTION_REASONS.spaceInsideNumber, '234'],
@@ -56,10 +60,6 @@ describe('parseNumber explains what it rejects', () => {
     ['5)', REJECTION_REASONS.unbalancedParentheses, ')'],
   ])('%j is text because of %s', (cell, reason, detail) => {
     expect(parseNumber(cell)).toEqual({ kind: 'text', value: null, unit: '', reason, detail });
-  });
-
-  it.each(['12,5', '0,75', '1.234,56'])('%j uses a decimal comma, which is reported rather than guessed', (cell) => {
-    expect(parseNumber(cell)).toMatchObject({ kind: 'decimal-comma', value: null, reason: REJECTION_REASONS.decimalComma });
   });
 });
 

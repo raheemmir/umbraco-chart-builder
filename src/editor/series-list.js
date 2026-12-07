@@ -3,7 +3,7 @@ import { LABEL_POSITIONS, LABEL_POSITIONS_FOR_TYPE, resolveLabelPosition } from 
 import { markNotApplicable, setChecked } from './form-controls.js';
 
 const DISPLAY_OPTIONS = Object.freeze([['bar', 'Bar'], ['line', 'Line'], ['off', 'Off']]);
-const NOT_CHARTABLE_NOTES = Object.freeze({ unsupported: 'Unsupported number format', default: 'Not numeric' });
+const NOT_CHARTABLE_NOTE = 'Not numeric';
 const SWATCH_COLOR_PROPERTY = '--cb-swatch';
 
 function createElement(tag, className, text) {
@@ -170,7 +170,7 @@ function seriesRow(column, rowIndex, instanceId) {
   row.dataset.column = column.name;
 
   const name = createElement('span', 'cb-series__name', column.name);
-  if (!isChartable(column)) name.append(createElement('span', 'cb-series__note', NOT_CHARTABLE_NOTES[column.kind] ?? NOT_CHARTABLE_NOTES.default));
+  if (!isChartable(column)) name.append(createElement('span', 'cb-series__note', NOT_CHARTABLE_NOTE));
 
   row.append(
     isChartable(column) ? colorPicker(column) : createElement('span', 'cb-swatch cb-swatch--none'),
