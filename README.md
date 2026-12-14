@@ -13,7 +13,7 @@ Chart Builder is the NuGet package `ChartBuilder.Umbraco` (13.x for Umbraco 13, 
 The package isn't on a package server. Each site keeps the `.nupkg` file in a `local-packages/` folder in its own repository, with a `nuget.config` pointing at it; [INSTALLING.md](INSTALLING.md) has the steps. Then:
 
 ```bash
-dotnet add package ChartBuilder.Umbraco --version 13.0.0-beta.2
+dotnet add package ChartBuilder.Umbraco --version 13.0.0-beta.3
 ```
 
 Use 13.x for Umbraco 13 (.NET 8) and 17.x for Umbraco 17 (.NET 10). Restart the site. The package registers:

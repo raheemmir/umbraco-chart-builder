@@ -32,7 +32,7 @@
     }
   ],
   "javascript": [
-    "~/App_Plugins/ChartBuilder/editor.bundle.js",
+    "~/App_Plugins/ChartBuilder/editor.bundle.min.js",
     "~/App_Plugins/ChartBuilder/adapter.js"
   ],
   "css": [

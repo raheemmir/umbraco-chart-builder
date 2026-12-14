@@ -6,8 +6,8 @@ const root = import.meta.dirname;
 const path = (...parts) => resolve(root, ...parts);
 
 const UMBRACO_VERSIONS = {
-  umbraco13: { format: 'iife', files: ['package.manifest', 'editor.html', 'adapter.js', 'block-preview.html'] },
-  umbraco17: { format: 'es', files: ['umbraco-package.json', 'adapter.js', 'block-preview.js', 'block-preview-element.js'] },
+  umbraco13: { format: 'iife', bundle: 'editor.bundle.min.js', files: ['package.manifest', 'editor.html', 'adapter.js', 'block-preview.html'] },
+  umbraco17: { format: 'es', bundle: 'editor.bundle.js', files: ['umbraco-package.json', 'adapter.js', 'block-preview.js', 'block-preview-element.js'] },
 };
 
 const libraryBuild = (entry, format, name, fileName) => ({
@@ -18,10 +18,10 @@ const libraryBuild = (entry, format, name, fileName) => ({
 
 function buildBackofficeEditor(version) {
   const outDir = path(`dist/${version}/ChartBuilder`);
-  const { format, files } = UMBRACO_VERSIONS[version];
+  const { format, bundle, files } = UMBRACO_VERSIONS[version];
   return {
     publicDir: false,
-    build: { outDir, emptyOutDir: true, ...libraryBuild('src/editor/chart-builder-editor.js', format, 'ChartBuilderEditor', 'editor.bundle.js') },
+    build: { outDir, emptyOutDir: true, ...libraryBuild('src/editor/chart-builder-editor.js', format, 'ChartBuilderEditor', bundle) },
     plugins: [{
       name: 'copy-backoffice-files',
       closeBundle() {

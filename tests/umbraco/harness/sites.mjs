@@ -58,6 +58,15 @@ function enableDeliveryApi(site) {
   if (!program.includes('.AddDeliveryApi()')) writeFileSync(programFile, program.replace('.AddWebsite()', '.AddWebsite()\n    .AddDeliveryApi()'));
 }
 
+function bundleBackofficeScriptsAsInProduction(site) {
+  const settingsFile = join(site.folder, 'appsettings.Development.json');
+  const settings = JSON.parse(readFileSync(settingsFile, 'utf8'));
+  settings.Umbraco ??= {};
+  settings.Umbraco.CMS ??= {};
+  settings.Umbraco.CMS.Hosting = { ...settings.Umbraco.CMS.Hosting, Debug: false };
+  writeFileSync(settingsFile, `${JSON.stringify(settings, null, 2)}\n`);
+}
+
 export function createSite(site) {
   if (existsSync(join(site.folder, `${site.projectName}.csproj`))) return;
   log(`Creating the ${site.name} test site (first run only)`);
@@ -93,6 +102,7 @@ export function installPackage(site, version) {
   log(`Installing ${PACKAGE_ID} ${version} into the ${site.name} site`);
   run('dotnet', ['add', join(site.folder, `${site.projectName}.csproj`), 'package', PACKAGE_ID, '--version', version]);
   copyFileSync(THEME_STYLESHEET, join(site.folder, 'wwwroot/css/chart-builder-theme.css'));
+  bundleBackofficeScriptsAsInProduction(site);
   run('dotnet', ['build', site.folder]);
 }
 

@@ -38,8 +38,8 @@ There are three layers. Run the first two all the time; run the third before a r
 
 `npm run test:umbraco` needs no setup. Its global setup (`tests/umbraco/harness/`):
 
-1. **Creates the test sites on the first run** in `.test-sites/` (ignored by git): a SQLite Umbraco 13 and Umbraco 17 site from the official templates, with a generated admin password in `.test-sites/credentials.json`, a `nuget.config` pointing at the locally built packages, and the Delivery API turned on. The templates are installed into `.test-sites/templates/`, so your global `dotnet new` templates are left alone.
-2. **Packs the current code** as uniquely versioned local packages (for example `17.0.0-beta.2.local.20261202093000`) and installs them into the sites, exactly as a project would with `dotnet add package`. A unique version means NuGet never serves a stale build.
+1. **Creates the test sites on the first run** in `.test-sites/` (ignored by git): a SQLite Umbraco 13 and Umbraco 17 site from the official templates, with a generated admin password in `.test-sites/credentials.json`, a `nuget.config` pointing at the locally built packages, and the Delivery API turned on. Each run also sets `Umbraco:CMS:Hosting:Debug` to `false`, as on UAT and production sites, so Umbraco 13 combines and minifies package scripts the way it does there. The templates are installed into `.test-sites/templates/`, so your global `dotnet new` templates are left alone.
+2. **Packs the current code** as uniquely versioned local packages (for example `17.0.0-beta.3.local.20261214093000`) and installs them into the sites, exactly as a project would with `dotnet add package`. A unique version means NuGet never serves a stale build.
 3. **Starts both sites** (Umbraco 13 on http://localhost:44301, Umbraco 17 on https://localhost:44353) and waits until they answer. If something else is already using a port, it stops with a clear message.
 4. **Runs the tests**, then stops the sites.
 
@@ -54,12 +54,13 @@ Each Umbraco version is one test file of named steps that run in order: the edit
 
 Site logs are in `.test-sites/logs/`. Settings such as ports and URLs are in `tests/umbraco/harness/config.mjs`.
 
-What the Umbraco tests cover, last run on 2026‑12‑05 with the latest Umbraco 13 and 17 templates (SQLite):
+What the Umbraco tests cover, last run on 2026‑12‑14 with the latest Umbraco 13 and 17 templates (SQLite):
 
 | | Umbraco 13 | Umbraco 17 |
 |---|---|---|
-| Installed as | NuGet package 13.0.0-beta.2 | NuGet package 17.0.0-beta.2 |
+| Installed as | NuGet package 13.0.0-beta.3 | NuGet package 17.0.0-beta.3 |
 | Listed in the property editor picker | ✔ | ✔ |
+| Backoffice works with `Debug` off (Umbraco 13 combines and minifies package scripts) | ✔ | ✔ |
 | Colour palette and custom colours settings; picking a colour per series | ✔ | ✔ |
 | Chart drawn on the Block Grid canvas; clicking it opens the block | ✔ | ✔ |
 | Chart drawn on the Block List canvas | not tested | ✔ |
@@ -83,7 +84,7 @@ Chart Builder isn't published to a package server. Each release is two `.nupkg` 
 Both packages are built from the same code. Their versions start with the Umbraco major version, so it's obvious which file goes with which site, and the rest is Chart Builder's own version:
 
 ```
-13 . 0 . 0 - beta.2
+13 . 0 . 0 - beta.3
 │    │   │   └─ prerelease: "not final yet" (empty for a final release)
 │    │   └───── patch: increase for fixes
 │    └───────── minor: increase for new features (patch goes back to 0)
@@ -95,20 +96,21 @@ The minor, patch and prerelease parts are set once for both packages, in [dotnet
 ```xml
 <ChartBuilderMinorVersion>0</ChartBuilderMinorVersion>
 <ChartBuilderPatchVersion>0</ChartBuilderPatchVersion>
-<ChartBuilderPrerelease>beta.2</ChartBuilderPrerelease>
+<ChartBuilderPrerelease>beta.3</ChartBuilderPrerelease>
 ```
 
 | Settings (minor, patch, prerelease) | Umbraco 13 package | Umbraco 17 package |
 |---|---|---|
 | 0, 0, `beta.1` | 13.0.0-beta.1 | 17.0.0-beta.1 |
 | 0, 0, `beta.2` | 13.0.0-beta.2 | 17.0.0-beta.2 |
+| 0, 0, `beta.3` | 13.0.0-beta.3 | 17.0.0-beta.3 |
 | 0, 0, empty | 13.0.0 | 17.0.0 |
 | 0, 1, empty | 13.0.1 | 17.0.1 |
 | 1, 0, empty | 13.1.0 | 17.1.0 |
 
 `npm run package` also writes the version into the packaged `package.manifest` and `umbraco-package.json`, which the backoffice shows under *Settings → Packages*. The same file holds the package metadata (authors, description, tags).
 
-The current plan: `beta.1` was tried on a real Umbraco 13 site and `beta.2` adds what that showed; further betas if needed, then 13.0.0 and 17.0.0 are the first final release.
+The current plan: `beta.1` was tried on a real Umbraco 13 site, `beta.2` adds what that showed, and `beta.3` fixes the Umbraco 13 backoffice with `Debug` off; further betas if needed, then 13.0.0 and 17.0.0 are the first final release.
 
 Every build given to a site needs a new version, even a test build. NuGet caches packages by version on every machine, so a reused version leaves some machines with the old contents.
 
@@ -123,17 +125,17 @@ This version is unrelated to the saved chart's `"version": 1`, which is the vers
 5. Commit and push.
 6. Tag the commit with both package versions, and push the tags:
    ```bash
-   git tag v13.0.0-beta.2 && git tag v17.0.0-beta.2
+   git tag v13.0.0-beta.3 && git tag v17.0.0-beta.3
    ```
    ```bash
-   git push origin v13.0.0-beta.2 v17.0.0-beta.2
+   git push origin v13.0.0-beta.3 v17.0.0-beta.3
    ```
 7. Create a GitHub Release for each tag, with its one `.nupkg` attached, so a site's developer downloads exactly the file for their Umbraco version. Either use the commands `npm run package` printed (they need the [GitHub CLI](https://cli.github.com/), `gh`), or on GitHub: *Releases → Draft a new release*, choose the tag, paste the CHANGELOG section, attach the file, and tick *Set as a pre-release* for a beta.
 8. Update each site as described in [INSTALLING.md](INSTALLING.md#updating-to-a-new-version).
 
 ### Trying a change in a real site before releasing
 
-Set a prerelease that hasn't been used (`beta.3`), run `npm run package`, and install that file in a branch of the site. If the change needs more work, the next attempt is `beta.4`. The Umbraco test harness does the same automatically, stamping each build with a unique `.local.<timestamp>` version.
+Set a prerelease that hasn't been used (`beta.4`), run `npm run package`, and install that file in a branch of the site. If the change needs more work, the next attempt is `beta.5`. The Umbraco test harness does the same automatically, stamping each build with a unique `.local.<timestamp>` version.
 
 ## Repository layout
 

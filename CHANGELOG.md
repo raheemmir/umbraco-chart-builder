@@ -4,6 +4,11 @@ Each release ships as two packages built from the same code: `ChartBuilder.Umbra
 
 Saved charts use format version 1 (`"version": 1` in the JSON). Updating the package never changes saved content.
 
+## 13.0.0-beta.3 and 17.0.0-beta.3
+
+* Fixed: on Umbraco 13 sites with `Debug` off (normally UAT and production), the backoffice scripts bundle (`/sb/umbraco-backoffice-extensions-js.js`) returned a 500. That stopped every package's backoffice code, Contentment's included. Umbraco 13 minifies package scripts with NUglify, which crashes on valid JavaScript in the editor bundle (from Chart Builder and from Chart.js). The bundle is now named `editor.bundle.min.js`, which Umbraco doesn't minify again. After updating, delete `umbraco/Data/TEMP/Smidge/` and restart the site so the old bundle isn't served from cache.
+* Umbraco 17: no changes; 17.0.0-beta.3 is released alongside so both versions stay in step.
+
 ## 13.0.0-beta.2 and 17.0.0-beta.2
 
 * **Labels** replaces the *Values* switch on each series. It's a small menu, like the colour picker, that turns labels off or puts them where the editor chooses: *Outside*, *Inside* or *Centre* for bars, *Above* or *Below* for lines. Labels inside a bar use white or black text, whichever reads better on its colour. Labels are drawn exactly where chosen and nothing moves them, so where two series' labels collide the editor picks another position or turns one off. The saved chart gains `labelPosition` per series (format version 1, additive; `null` means the default, so existing charts draw as before), in `ChartSeries.LabelPosition` and the Delivery API too.

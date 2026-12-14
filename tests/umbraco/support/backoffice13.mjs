@@ -3,9 +3,13 @@ import { EDITOR } from './charts.mjs';
 
 const ANGULAR_JSON_PREFIX = ")]}',\n";
 const OK = 200;
+const ANGULAR_DEBUG_INFO_FLAG = 'NG_ENABLE_DEBUG_INFO!';
 
 export function umbraco13Backoffice(page) {
   async function logIn({ email, password }) {
+    await page.addInitScript((flag) => {
+      if (!window.name.startsWith(flag)) window.name = `${flag}${window.name}`;
+    }, ANGULAR_DEBUG_INFO_FLAG);
     await page.goto('/umbraco');
     await page.getByLabel('Email').fill(email);
     await page.getByLabel('Password').fill(password);
